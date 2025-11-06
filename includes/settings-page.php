@@ -1,0 +1,445 @@
+<?php
+/**
+ * Settings page rendering
+ */
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class AyudaWP_NSM_Settings_Page {
+    
+    /**
+     * Instance of this class
+     */
+    private static $instance = null;
+    
+    /**
+     * Get instance
+     */
+    public static function get_instance() {
+        if ( null === self::$instance ) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    
+    /**
+     * Constructor
+     */
+    private function __construct() {
+        add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
+        add_action( 'admin_init', array( 'AyudaWP_NSM_Settings_Register', 'register_settings' ) );
+        add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+        add_action( 'admin_post_ayudawp_nsm_reset_settings', array( $this, 'handle_reset' ) );
+        add_filter( 'plugin_action_links_' . AYUDAWP_NSM_PLUGIN_BASENAME, array( $this, 'add_action_links' ) );
+        add_action( 'admin_notices', array( $this, 'show_action_notices' ) );
+    }
+    
+    /**
+     * Add action links to plugin list page
+     */
+    public function add_action_links( $links ) {
+        $settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=native-sitemap-customizer' ) ) . '">' 
+            . esc_html__( 'Configure Sitemap', 'native-sitemap-customizer' ) 
+            . '</a>';
+        
+        array_unshift( $links, $settings_link );
+        
+        return $links;
+    }
+    
+    /**
+     * Show action notices from transients
+     */
+    public function show_action_notices() {
+        $screen = get_current_screen();
+        
+        // Only show on our settings page
+        if ( ! isset( $screen->id ) || 'settings_page_native-sitemap-customizer' !== $screen->id ) {
+            return;
+        }
+        
+        // Check for reset success
+        if ( get_transient( 'ayudawp_nsm_reset_success' ) ) {
+            delete_transient( 'ayudawp_nsm_reset_success' );
+            ?>
+            <div class="notice notice-success is-dismissible">
+                <p><?php esc_html_e( 'Settings reset to defaults successfully.', 'native-sitemap-customizer' ); ?></p>
+            </div>
+            <?php
+        }
+    }
+    
+    /**
+     * Add settings page to WordPress admin menu
+     */
+    public function add_settings_page() {
+        add_options_page(
+            __( 'Sitemap Settings', 'native-sitemap-customizer' ),
+            __( 'Sitemap', 'native-sitemap-customizer' ),
+            'manage_options',
+            'native-sitemap-customizer',
+            array( $this, 'render_settings_page' )
+        );
+    }
+    
+    /**
+     * Enqueue admin assets
+     */
+    public function enqueue_assets( $hook ) {
+        if ( 'settings_page_native-sitemap-customizer' !== $hook ) {
+            return;
+        }
+        
+        wp_enqueue_style(
+            'ayudawp-nsm-admin',
+            AYUDAWP_NSM_PLUGIN_URL . 'assets/css/admin-styles.css',
+            array(),
+            AYUDAWP_NSM_VERSION
+        );
+        
+        wp_enqueue_script(
+            'ayudawp-nsm-admin',
+            AYUDAWP_NSM_PLUGIN_URL . 'assets/js/admin-scripts.js',
+            array( 'jquery' ),
+            AYUDAWP_NSM_VERSION,
+            true
+        );
+        
+        wp_localize_script(
+            'ayudawp-nsm-admin',
+            'nsmAdmin',
+            array(
+                'resetConfirm' => __( 'Are you sure you want to reset all settings to defaults?', 'native-sitemap-customizer' ),
+            )
+        );
+    }
+    
+    /**
+     * Render settings page
+     */
+    public function render_settings_page() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        
+        $settings = wp_parse_args( get_option( 'ayudawp_nsm_settings', array() ), AyudaWP_NSM_Settings_Register::get_defaults() );
+        
+        ?>
+        <div class="wrap">
+            <h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+            
+            <?php
+            // Show noindex warning if applicable
+            if ( '0' === get_option( 'blog_public' ) ) {
+                $reading_url = admin_url( 'options-reading.php' );
+                ?>
+                <div class="notice notice-info ayudawp-nsm-promo is-dismissible" data-notice="promo">
+                    <p>
+                        <strong><?php esc_html_e( 'Need help with your WordPress site?', 'native-sitemap-customizer' ); ?></strong><br>
+                        <?php
+                        printf(
+                            /* translators: %s: URL to AyudaWP services */
+                            esc_html__( 'We offer professional WordPress maintenance, optimization, and support services. Visit our %s page to contact us.', 'native-sitemap-customizer' ),
+                            sprintf(
+                                '<a href="https://servicios.ayudawp.com" target="_blank" rel="noopener"><strong>%s</strong></a>',
+                                esc_html__( 'WordPress Services', 'native-sitemap-customizer' )
+                            )
+                        );
+                        ?>
+                    </p>
+                </div>
+                <?php
+            }
+            
+            // Show SEO plugin warning if applicable
+            $detected_plugins = AyudaWP_NSM_Plugin_Detector::detect_seo_plugins();
+            if ( ! empty( $detected_plugins ) ) {
+                ?>
+                <div class="notice notice-warning">
+                    <p>
+                        <strong><?php esc_html_e( 'SEO Plugin Detected', 'native-sitemap-customizer' ); ?></strong><br>
+                        <?php
+                        printf(
+                            /* translators: %s: List of detected plugins */
+                            esc_html__( 'The following SEO plugin(s) are active and may generate their own sitemaps: %s. We recommend disabling their sitemap functionality to avoid conflicts with this plugin.', 'native-sitemap-customizer' ),
+                            '<strong>' . esc_html( implode( ', ', $detected_plugins ) ) . '</strong>'
+                        );
+                        ?>
+                    </p>
+                </div>
+                <?php
+            }
+            
+            settings_errors( 'ayudawp_nsm_messages' );
+            ?>
+            
+            <form method="post" action="options.php">
+                <?php
+                settings_fields( 'ayudawp_nsm_settings_group' );
+                ?>
+                
+                <div class="ayudawp-nsm-settings-grid">
+                    <!-- Left Column -->
+                    <div class="ayudawp-nsm-column">
+                        
+                        <!-- Post Types Section -->
+                        <div class="ayudawp-nsm-section">
+                            <h2><?php esc_html_e( 'Post Types', 'native-sitemap-customizer' ); ?></h2>
+                            <p class="description">
+                                <?php esc_html_e( 'Select which post types to exclude from the sitemap.', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            
+                            <?php
+                            $post_types = get_post_types( array( 'public' => true ), 'objects' );
+                            foreach ( $post_types as $post_type ) {
+                                $checked = in_array( $post_type->name, $settings['excluded_post_types'], true );
+                                ?>
+                                <label>
+                                    <input type="checkbox" 
+                                           name="ayudawp_nsm_settings[excluded_post_types][]" 
+                                           value="<?php echo esc_attr( $post_type->name ); ?>"
+                                           <?php checked( $checked ); ?>>
+                                    <?php echo esc_html( $post_type->label ); ?>
+                                    <code><?php echo esc_html( $post_type->name ); ?></code>
+                                </label><br>
+                                <?php
+                            }
+                            ?>
+                        </div>
+                        
+                        <!-- Taxonomies Section -->
+                        <div class="ayudawp-nsm-section">
+                            <h2><?php esc_html_e( 'Taxonomies', 'native-sitemap-customizer' ); ?></h2>
+                            <p class="description">
+                                <?php esc_html_e( 'Select which taxonomies to exclude from the sitemap.', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            
+                            <?php
+                            $taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+                            foreach ( $taxonomies as $taxonomy ) {
+                                $checked = in_array( $taxonomy->name, $settings['excluded_taxonomies'], true );
+                                ?>
+                                <label>
+                                    <input type="checkbox" 
+                                           name="ayudawp_nsm_settings[excluded_taxonomies][]" 
+                                           value="<?php echo esc_attr( $taxonomy->name ); ?>"
+                                           <?php checked( $checked ); ?>>
+                                    <?php echo esc_html( $taxonomy->label ); ?>
+                                    <code><?php echo esc_html( $taxonomy->name ); ?></code>
+                                </label><br>
+                                <?php
+                            }
+                            ?>
+                        </div>
+                        
+                        <!-- Users Section -->
+                        <div class="ayudawp-nsm-section">
+                            <h2><?php esc_html_e( 'Users', 'native-sitemap-customizer' ); ?></h2>
+                            <p class="description">
+                                <?php esc_html_e( 'Select which user roles to exclude from the sitemap.', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            
+                            <?php
+                            global $wp_roles;
+                            foreach ( $wp_roles->roles as $role_key => $role ) {
+                                $checked = in_array( $role_key, $settings['excluded_user_roles'], true );
+                                ?>
+                                <label>
+                                    <input type="checkbox" 
+                                           name="ayudawp_nsm_settings[excluded_user_roles][]" 
+                                           value="<?php echo esc_attr( $role_key ); ?>"
+                                           <?php checked( $checked ); ?>>
+                                    <?php echo esc_html( $role['name'] ); ?>
+                                    <code><?php echo esc_html( $role_key ); ?></code>
+                                </label><br>
+                                <?php
+                            }
+                            ?>
+                            
+                            <p class="description" style="margin-top: 15px;">
+                                <?php esc_html_e( 'Exclude specific users by ID (one per line):', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            <textarea name="ayudawp_nsm_settings[excluded_user_ids]" 
+                                      rows="3" 
+                                      class="large-text code"
+                                      placeholder="<?php /* translators: Example user IDs, one per line. Do not translate the numbers, just keep the format */ esc_attr_e( '123&#10;456&#10;789', 'native-sitemap-customizer' ); ?>"><?php echo esc_textarea( $settings['excluded_user_ids'] ); ?></textarea>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- Right Column -->
+                    <div class="ayudawp-nsm-column">
+                        
+                        <!-- Exclusions Section -->
+                        <div class="ayudawp-nsm-section">
+                            <h2><?php esc_html_e( 'Exclusions by ID and Slug', 'native-sitemap-customizer' ); ?></h2>
+                            
+                            <p class="description">
+                                <?php esc_html_e( 'Exclude specific posts/pages by ID (one per line):', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            <textarea name="ayudawp_nsm_settings[excluded_post_ids]" 
+                                      rows="4" 
+                                      class="large-text code"
+                                      placeholder="<?php esc_attr_e( '123&#10;456&#10;789', 'native-sitemap-customizer' ); ?>"><?php echo esc_textarea( $settings['excluded_post_ids'] ); ?></textarea>
+                            
+                            <p class="description" style="margin-top: 15px;">
+                                <?php esc_html_e( 'Exclude posts containing specific text in their slug (one per line):', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            <textarea name="ayudawp_nsm_settings[excluded_slugs]" 
+                                      rows="4" 
+                                      class="large-text code"
+                                      placeholder="<?php /* translators: Example slug patterns, one per line. These are common English words used in slugs - translate to equivalent words in your language */ esc_attr_e( 'draft&#10;test&#10;preview', 'native-sitemap-customizer' ); ?>"><?php echo esc_textarea( $settings['excluded_slugs'] ); ?></textarea>
+                        </div>
+                        
+                        <!-- Advanced Settings Section -->
+                        <div class="ayudawp-nsm-section">
+                            <h2><?php esc_html_e( 'Advanced Settings', 'native-sitemap-customizer' ); ?></h2>
+                            
+                            <table class="form-table">
+                                <tr>
+                                    <th scope="row">
+                                        <label for="max_urls">
+                                            <?php esc_html_e( 'Maximum URLs per sitemap', 'native-sitemap-customizer' ); ?>
+                                        </label>
+                                    </th>
+                                    <td>
+                                        <input type="number" 
+                                               id="max_urls"
+                                               name="ayudawp_nsm_settings[max_urls]" 
+                                               value="<?php echo esc_attr( $settings['max_urls'] ); ?>" 
+                                               min="1" 
+                                               max="50000" 
+                                               class="small-text">
+                                        <p class="description">
+                                            <?php esc_html_e( 'Default: 1000. Maximum allowed by sitemaps protocol: 50,000. Lower values improve performance.', 'native-sitemap-customizer' ); ?>
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <?php esc_html_e( 'Users Sitemap', 'native-sitemap-customizer' ); ?>
+                                    </th>
+                                    <td>
+                                        <label>
+                                            <input type="checkbox" 
+                                                   name="ayudawp_nsm_settings[disable_users_sitemap]" 
+                                                   value="1"
+                                                   <?php checked( $settings['disable_users_sitemap'] ); ?>>
+                                            <?php esc_html_e( 'Completely disable users sitemap', 'native-sitemap-customizer' ); ?>
+                                        </label>
+                                        <p class="description">
+                                            <strong><?php esc_html_e( 'Warning:', 'native-sitemap-customizer' ); ?></strong>
+                                            <?php esc_html_e( 'Only recommended for sites with a single author. This removes the entire users sitemap (author archives) from your sitemap index.', 'native-sitemap-customizer' ); ?>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="ayudawp-nsm-actions">
+                    <?php submit_button( __( 'Save Changes', 'native-sitemap-customizer' ), 'primary', 'submit', false ); ?>
+
+                    <button type="button"
+                            class="button button-link-delete"
+                            onclick="if(confirm('<?php echo esc_js( __( 'Are you sure you want to reset all settings to defaults?', 'native-sitemap-customizer' ) ); ?>')){document.getElementById('reset-form').submit();}">
+                        <?php esc_html_e( 'Reset to Defaults', 'native-sitemap-customizer' ); ?>
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Hidden form for reset action -->
+            <form id="reset-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:none;">
+                <?php wp_nonce_field( 'ayudawp_nsm_reset_settings', 'ayudawp_nsm_reset_nonce' ); ?>
+                <input type="hidden" name="action" value="ayudawp_nsm_reset_settings">
+            </form>
+            
+            <!-- Tips and Recommendations -->
+            <div class="ayudawp-nsm-section ayudawp-nsm-tips">
+                <h2><?php esc_html_e( 'Tips and Recommendations', 'native-sitemap-customizer' ); ?></h2>
+                <ul>
+                    <li>
+                        <?php
+                        printf(
+                            /* translators: %s: URL to Google Search Console */
+                            esc_html__( 'Submit your sitemap to %s for better indexing.', 'native-sitemap-customizer' ),
+                            '<a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>'
+                        );
+                        ?>
+                    </li>
+                    <li>
+                        <?php
+                        printf(
+                            /* translators: %s: URL to Bing Webmaster Tools */
+                            esc_html__( 'Also submit your sitemap to %s.', 'native-sitemap-customizer' ),
+                            '<a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a>'
+                        );
+                        ?>
+                    </li>
+                    <li>
+                        <?php
+                        printf(
+                            /* translators: %s: sitemap URL */
+                            esc_html__( 'Your sitemap URL is: %s', 'native-sitemap-customizer' ),
+                            '<a href="' . esc_url( home_url( '/wp-sitemap.xml' ) ) . '" target="_blank" rel="noopener"><code>' . esc_html( home_url( '/wp-sitemap.xml' ) ) . '</code></a>'
+                        );
+                        ?>
+                    </li>
+                    <li>
+                        <?php esc_html_e( 'Lower "Maximum URLs per sitemap" values can improve site performance, especially on large sites.', 'native-sitemap-customizer' ); ?>
+                    </li>
+                    <li>
+                        <?php esc_html_e( 'Exclude content that you don\'t want search engines to discover through your sitemap.', 'native-sitemap-customizer' ); ?>
+                    </li>
+                </ul>
+            </div>
+            
+            <?php
+            // Show promotional notice if not dismissed
+            if ( ! get_transient( 'ayudawp_nsm_promo_dismissed' ) ) {
+                ?>
+                <div class="notice notice-info ayudawp-nsm-promo is-dismissible" data-notice="promo">
+                    <p>
+                        <strong><?php esc_html_e( 'Need help with your WordPress site?', 'native-sitemap-customizer' ); ?></strong><br>
+                        <?php
+                        printf(
+                            /* translators: %s: URL to AyudaWP services */
+                            esc_html__( 'We offer professional WordPress maintenance, optimization, and support services. Visit our %s page to contact us.', 'native-sitemap-customizer' ),
+                            '<a href="https://servicios.ayudawp.com" target="_blank" rel="noopener"><strong>WordPress Services</strong></a>'
+                        );
+                        ?>
+                    </p>
+                </div>
+                <?php
+            }
+            ?>
+            
+        </div>
+        <?php
+    }
+    
+    /**
+     * Handle reset settings action
+     */
+    public function handle_reset() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'You do not have permission to perform this action.', 'native-sitemap-customizer' ) );
+        }
+        
+        check_admin_referer( 'ayudawp_nsm_reset_settings', 'ayudawp_nsm_reset_nonce' );
+        
+        AyudaWP_NSM_Settings_Register::reset_to_defaults();
+        
+        // Set transient for success message
+        set_transient( 'ayudawp_nsm_reset_success', 1, 30 );
+
+        wp_redirect( admin_url( 'options-general.php?page=native-sitemap-customizer' ) );
+        exit;
+    }
+}

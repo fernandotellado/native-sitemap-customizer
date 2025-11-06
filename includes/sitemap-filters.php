@@ -1,0 +1,216 @@
+<?php
+/**
+ * Apply filters to WordPress native sitemap
+ */
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class AyudaWP_NSM_Sitemap_Filters {
+    
+    /**
+     * Instance of this class
+     */
+    private static $instance = null;
+    
+    /**
+     * Plugin settings
+     */
+    private $settings;
+    
+    /**
+     * Get instance
+     */
+    public static function get_instance() {
+        if ( null === self::$instance ) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    
+    /**
+     * Constructor
+     */
+    private function __construct() {
+        $this->settings = wp_parse_args(
+            get_option( 'ayudawp_nsm_settings', array() ),
+            AyudaWP_NSM_Settings_Register::get_defaults()
+        );
+        
+        $this->init_filters();
+    }
+    
+    /**
+     * Initialize all sitemap filters
+     */
+    private function init_filters() {
+        // Filter to exclude post types
+        add_filter( 'wp_sitemaps_post_types', array( $this, 'filter_post_types' ) );
+        
+        // Filter to exclude taxonomies
+        add_filter( 'wp_sitemaps_taxonomies', array( $this, 'filter_taxonomies' ) );
+        
+        // Filter to exclude specific posts by ID and slug
+        add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'filter_posts_query' ), 10, 2 );
+        
+        // Filter to exclude users provider completely or by role/ID
+        add_filter( 'wp_sitemaps_add_provider', array( $this, 'maybe_remove_users_provider' ), 10, 2 );
+        add_filter( 'wp_sitemaps_users_query_args', array( $this, 'filter_users_query' ) );
+        
+        // Filter to change max URLs per sitemap
+        add_filter( 'wp_sitemaps_max_urls', array( $this, 'filter_max_urls' ) );
+    }
+    
+    /**
+     * Filter post types to exclude from sitemap
+     */
+    public function filter_post_types( $post_types ) {
+        if ( empty( $this->settings['excluded_post_types'] ) ) {
+            return $post_types;
+        }
+        
+        foreach ( $this->settings['excluded_post_types'] as $excluded_type ) {
+            unset( $post_types[ $excluded_type ] );
+        }
+        
+        return $post_types;
+    }
+    
+    /**
+     * Filter taxonomies to exclude from sitemap
+     */
+    public function filter_taxonomies( $taxonomies ) {
+        if ( empty( $this->settings['excluded_taxonomies'] ) ) {
+            return $taxonomies;
+        }
+        
+        foreach ( $this->settings['excluded_taxonomies'] as $excluded_tax ) {
+            unset( $taxonomies[ $excluded_tax ] );
+        }
+        
+        return $taxonomies;
+    }
+    
+    /**
+     * Filter posts query to exclude specific posts
+     */
+    public function filter_posts_query( $args, $post_type ) {
+        // Get excluded post IDs from settings
+        if ( ! empty( $this->settings['excluded_post_ids'] ) ) {
+            $ids = array_map( 'trim', explode( "\n", $this->settings['excluded_post_ids'] ) );
+            $ids = array_filter( $ids, 'is_numeric' );
+            $excluded_ids = array_map( 'absint', $ids );
+            
+            if ( ! empty( $excluded_ids ) ) {
+                $args['post__not_in'] = isset( $args['post__not_in'] ) 
+                    ? array_merge( $args['post__not_in'], $excluded_ids )
+                    : $excluded_ids;
+            }
+        }
+        
+        // Get posts with excluded slugs using cached database query
+        // Note: Direct DB query is necessary here as WP_Query doesn't support LIKE on post_name
+        // This query is cached for 12 hours to minimize database impact
+        if ( ! empty( $this->settings['excluded_slugs'] ) ) {
+            $slugs = array_map( 'trim', explode( "\n", $this->settings['excluded_slugs'] ) );
+            $slugs = array_filter( $slugs );
+            
+            if ( ! empty( $slugs ) ) {
+                // Build cache key for this query
+                $cache_key = 'ayudawp_nsm_excluded_slugs_' . md5( $post_type . serialize( $slugs ) );
+                $matching_ids = wp_cache_get( $cache_key, 'native-sitemap-customizer' );
+                
+                if ( false === $matching_ids ) {
+                    global $wpdb;
+                    $matching_ids = array();
+                    
+                    // Direct database query with caching - necessary for LIKE search on post_name
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                    foreach ( $slugs as $slug ) {
+                        $sanitized_slug = $wpdb->esc_like( sanitize_title( $slug ) );
+                        
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                        $ids = $wpdb->get_col(
+                            $wpdb->prepare(
+                                "SELECT ID FROM {$wpdb->posts} 
+                                WHERE post_type = %s 
+                                AND post_status = 'publish' 
+                                AND post_name LIKE %s",
+                                $post_type,
+                                '%' . $sanitized_slug . '%'
+                            )
+                        );
+                        
+                        if ( ! empty( $ids ) ) {
+                            $matching_ids = array_merge( $matching_ids, array_map( 'absint', $ids ) );
+                        }
+                    }
+                    
+                    $matching_ids = array_unique( $matching_ids );
+                    
+                    // Cache for 12 hours
+                    wp_cache_set( $cache_key, $matching_ids, 'native-sitemap-customizer', 12 * HOUR_IN_SECONDS );
+                }
+                
+                // Note: post__not_in is necessary for sitemap filtering and acceptable here
+                // because WordPress sitemap queries are limited (default 1000 URLs per sitemap)
+                // and results are cached, minimizing performance impact
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+                if ( ! empty( $matching_ids ) ) {
+                    $args['post__not_in'] = isset( $args['post__not_in'] ) 
+                        ? array_merge( $args['post__not_in'], $matching_ids )
+                        : $matching_ids;
+                }
+            }
+        }
+        
+        return $args;
+    }
+    
+    /**
+     * Maybe remove users provider completely from sitemap
+     */
+    public function maybe_remove_users_provider( $provider, $name ) {
+        if ( 'users' === $name && ! empty( $this->settings['disable_users_sitemap'] ) ) {
+            return false;
+        }
+        
+        return $provider;
+    }
+    
+    /**
+     * Filter users query to exclude by role and specific IDs
+     */
+    public function filter_users_query( $args ) {
+        // Exclude users by role
+        if ( ! empty( $this->settings['excluded_user_roles'] ) ) {
+            $args['role__not_in'] = $this->settings['excluded_user_roles'];
+        }
+        
+        // Exclude specific user IDs
+        if ( ! empty( $this->settings['excluded_user_ids'] ) ) {
+            $ids = array_map( 'trim', explode( "\n", $this->settings['excluded_user_ids'] ) );
+            $ids = array_filter( $ids, 'is_numeric' );
+            
+            if ( ! empty( $ids ) ) {
+                $excluded_ids = array_map( 'absint', $ids );
+                $args['exclude'] = isset( $args['exclude'] ) 
+                    ? array_merge( (array) $args['exclude'], $excluded_ids )
+                    : $excluded_ids;
+            }
+        }
+        
+        return $args;
+    }
+    
+    /**
+     * Filter maximum URLs per sitemap
+     */
+    public function filter_max_urls( $max_urls ) {
+        return isset( $this->settings['max_urls'] ) && $this->settings['max_urls'] > 0
+            ? absint( $this->settings['max_urls'] )
+            : 1000;
+    }
+}

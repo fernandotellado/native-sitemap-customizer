@@ -1,0 +1,121 @@
+<?php
+/**
+ * Plugin Name: Native Sitemap Customizer
+ * Plugin URI: https://servicios.ayudawp.com
+ * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions.
+ * Version: 1.0.0
+ * Author: Fernando Tellado
+ * Author URI: https://ayudawp.com
+ * Text Domain: native-sitemap-customizer
+ * Requires at least: 5.5
+ * Requires PHP: 7.4
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ */
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+// Define plugin constants
+define( 'AYUDAWP_NSM_VERSION', '1.0.0' );
+define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+
+/**
+ * Load plugin functionality
+ */
+class AyudaWP_Native_Sitemap_Manager {
+    
+    /**
+     * Instance of this class
+     */
+    private static $instance = null;
+    
+    /**
+     * Get instance
+     */
+    public static function get_instance() {
+        if ( null === self::$instance ) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    
+    /**
+     * Constructor
+     */
+    private function __construct() {
+        add_action( 'plugins_loaded', array( $this, 'init' ) );
+        register_activation_hook( __FILE__, array( $this, 'activate' ) );
+        register_deactivation_hook( __FILE__, array( $this, 'deactivate' ) );
+    }
+    
+    /**
+     * Initialize plugin
+     */
+    public function init() {
+        // Load required files
+        $this->load_dependencies();
+        
+        // Initialize admin functionality
+        if ( is_admin() ) {
+            AyudaWP_NSM_Notices::get_instance();
+            AyudaWP_NSM_Settings_Page::get_instance();
+        }
+        
+        // Apply sitemap filters
+        AyudaWP_NSM_Sitemap_Filters::get_instance();
+    }
+    
+    /**
+     * Load required files
+     */
+    private function load_dependencies() {
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/settings-register.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/settings-page.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/sitemap-filters.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/notices.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/plugin-detector.php';
+    }
+    
+    /**
+     * Plugin activation
+     */
+    public function activate() {
+        // Set default options if not exist
+        if ( false === get_option( 'ayudawp_nsm_settings' ) ) {
+            $defaults = array(
+                'max_urls'              => 1000,
+                'excluded_post_types'   => array(),
+                'excluded_taxonomies'   => array(),
+                'excluded_user_roles'   => array(),
+                'excluded_user_ids'     => '',
+                'excluded_post_ids'     => '',
+                'excluded_slugs'        => '',
+                'disable_users_sitemap' => false,
+            );
+            add_option( 'ayudawp_nsm_settings', $defaults );
+        }
+        
+        // Show noindex notice on activation if applicable
+        if ( '0' === get_option( 'blog_public' ) ) {
+            set_transient( 'ayudawp_nsm_noindex_notice', 1, WEEK_IN_SECONDS );
+        }
+    }
+    
+    /**
+     * Plugin deactivation
+     */
+    public function deactivate() {
+        // Clean up transients
+        delete_transient( 'ayudawp_nsm_noindex_notice' );
+        delete_transient( 'ayudawp_nsm_seo_plugin_notice' );
+        delete_transient( 'ayudawp_nsm_promo_notice' );
+    }
+}
+
+// Initialize plugin
+AyudaWP_Native_Sitemap_Manager::get_instance();
