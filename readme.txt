@@ -2,8 +2,8 @@
 Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
-Tested up to: 6.8
-Stable tag: 1.0.0
+Tested up to: 6.9
+Stable tag: 1.0.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -99,6 +99,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 
 == Changelog ==
 
+= 1.0.1 =
+* Tested up to WordPress 6.9
+
 = 1.0.0 =
 * Initial release
 * Exclude post types from sitemap
@@ -113,6 +116,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 * Clean two-column admin interface
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Plugin tested with WordPress 6.9 (and it works)
 
 = 1.0.0 =
 Initial release of Native Sitemap Customizer.
