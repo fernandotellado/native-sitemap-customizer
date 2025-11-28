@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 6.9
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -99,6 +99,10 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 
 == Changelog ==
 
+= 1.1.0 =
+* New: Override third-party plugin sitemap exclusions (e.g., Sensei LMS lessons now appear in sitemap by default)
+* Post types blocked by other plugins are now automatically re-included unless user explicitly excludes them
+
 = 1.0.1 =
 * Tested up to WordPress 6.9
 
@@ -116,6 +120,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 * Clean two-column admin interface
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Post types blocked by third-party plugins (like Sensei LMS lessons) now appear in sitemap automatically
 
 = 1.0.1 =
 Plugin tested with WordPress 6.9 (and it works)

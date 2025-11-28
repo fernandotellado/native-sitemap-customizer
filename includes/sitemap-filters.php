@@ -44,10 +44,11 @@ class AyudaWP_NSM_Sitemap_Filters {
     
     /**
      * Initialize all sitemap filters
+     * @since 1.1.0
      */
     private function init_filters() {
-        // Filter to exclude post types
-        add_filter( 'wp_sitemaps_post_types', array( $this, 'filter_post_types' ) );
+        // Filter to manage post types in sitemap (priority 99 to run after other plugins)
+        add_filter( 'wp_sitemaps_post_types', array( $this, 'filter_post_types' ), 99 );
         
         // Filter to exclude taxonomies
         add_filter( 'wp_sitemaps_taxonomies', array( $this, 'filter_taxonomies' ) );
@@ -64,15 +65,34 @@ class AyudaWP_NSM_Sitemap_Filters {
     }
     
     /**
-     * Filter post types to exclude from sitemap
+     * Filter post types in sitemap
+     * 
+     * This runs at priority 99 to execute after other plugins (like Sensei LMS)
+     * that may have removed public post types. We re-add all public post types
+     * first, then apply the user's exclusion settings.
      */
     public function filter_post_types( $post_types ) {
-        if ( empty( $this->settings['excluded_post_types'] ) ) {
-            return $post_types;
+        // Get all public post types that should be in the sitemap
+        $all_public_post_types = get_post_types( array( 'public' => true ), 'objects' );
+        
+        // Remove attachments (WordPress core excludes these)
+        unset( $all_public_post_types['attachment'] );
+        
+        // Filter to only viewable post types (same logic as WordPress core)
+        $all_public_post_types = array_filter( $all_public_post_types, 'is_post_type_viewable' );
+        
+        // Re-add any public post types that were removed by other plugins
+        foreach ( $all_public_post_types as $post_type_name => $post_type_object ) {
+            if ( ! isset( $post_types[ $post_type_name ] ) ) {
+                $post_types[ $post_type_name ] = $post_type_object;
+            }
         }
         
-        foreach ( $this->settings['excluded_post_types'] as $excluded_type ) {
-            unset( $post_types[ $excluded_type ] );
+        // Now apply user exclusions
+        if ( ! empty( $this->settings['excluded_post_types'] ) ) {
+            foreach ( $this->settings['excluded_post_types'] as $excluded_type ) {
+                unset( $post_types[ $excluded_type ] );
+            }
         }
         
         return $post_types;
