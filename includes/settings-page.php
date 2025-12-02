@@ -113,6 +113,10 @@ class AyudaWP_NSM_Settings_Page {
             'nsmAdmin',
             array(
                 'resetConfirm' => __( 'Are you sure you want to reset all settings to defaults?', 'native-sitemap-customizer' ),
+                /* translators: Singular form for counting items in a list (e.g., "1 entry") */
+                'entry'        => __( 'entry', 'native-sitemap-customizer' ),
+                /* translators: Plural form for counting items in a list (e.g., "5 entries") */
+                'entries'      => __( 'entries', 'native-sitemap-customizer' ),
             )
         );
     }
@@ -273,9 +277,9 @@ class AyudaWP_NSM_Settings_Page {
                     <!-- Right Column -->
                     <div class="ayudawp-nsm-column">
                         
-                        <!-- Exclusions Section -->
+                        <!-- Post Exclusions Section -->
                         <div class="ayudawp-nsm-section">
-                            <h2><?php esc_html_e( 'Exclusions by ID and Slug', 'native-sitemap-customizer' ); ?></h2>
+                            <h2><?php esc_html_e( 'Post exclusions by ID and slug', 'native-sitemap-customizer' ); ?></h2>
                             
                             <p class="description">
                                 <?php esc_html_e( 'Exclude specific posts/pages by ID (one per line):', 'native-sitemap-customizer' ); ?>
@@ -292,6 +296,27 @@ class AyudaWP_NSM_Settings_Page {
                                       rows="4" 
                                       class="large-text code"
                                       placeholder="<?php /* translators: Example slug patterns, one per line. These are common English words used in slugs - translate to equivalent words in your language */ esc_attr_e( 'draft&#10;test&#10;preview', 'native-sitemap-customizer' ); ?>"><?php echo esc_textarea( $settings['excluded_slugs'] ); ?></textarea>
+                        </div>
+                        
+                        <!-- Term Exclusions Section -->
+                        <div class="ayudawp-nsm-section">
+                            <h2><?php esc_html_e( 'Term Exclusions by ID and Slug', 'native-sitemap-customizer' ); ?></h2>
+                            
+                            <p class="description">
+                                <?php esc_html_e( 'Exclude specific taxonomy terms (categories, tags, etc.) by ID (one per line):', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            <textarea name="ayudawp_nsm_settings[excluded_term_ids]" 
+                                      rows="4" 
+                                      class="large-text code"
+                                      placeholder="<?php esc_attr_e( '15&#10;42&#10;108', 'native-sitemap-customizer' ); ?>"><?php echo esc_textarea( $settings['excluded_term_ids'] ); ?></textarea>
+                            
+                            <p class="description" style="margin-top: 15px;">
+                                <?php esc_html_e( 'Exclude terms containing specific text in their slug (one per line):', 'native-sitemap-customizer' ); ?>
+                            </p>
+                            <textarea name="ayudawp_nsm_settings[excluded_term_slugs]" 
+                                      rows="4" 
+                                      class="large-text code"
+                                      placeholder="<?php /* translators: Example term slug patterns */ esc_attr_e( 'uncategorized&#10;test&#10;old', 'native-sitemap-customizer' ); ?>"><?php echo esc_textarea( $settings['excluded_term_slugs'] ); ?></textarea>
                         </div>
                         
                         <!-- Advanced Settings Section -->
@@ -439,7 +464,7 @@ class AyudaWP_NSM_Settings_Page {
         // Set transient for success message
         set_transient( 'ayudawp_nsm_reset_success', 1, 30 );
 
-        wp_redirect( admin_url( 'options-general.php?page=native-sitemap-customizer' ) );
+        wp_safe_redirect( admin_url( 'options-general.php?page=native-sitemap-customizer' ) );
         exit;
     }
 }

@@ -22,6 +22,8 @@ class AyudaWP_NSM_Settings_Register {
             'excluded_user_ids'     => '',
             'excluded_post_ids'     => '',
             'excluded_slugs'        => '',
+            'excluded_term_ids'     => '',
+            'excluded_term_slugs'   => '',
             'disable_users_sitemap' => false,
         );
     }
@@ -87,6 +89,16 @@ class AyudaWP_NSM_Settings_Register {
         // Sanitize excluded slugs
         $sanitized['excluded_slugs'] = isset( $input['excluded_slugs'] )
             ? sanitize_textarea_field( $input['excluded_slugs'] )
+            : '';
+        
+        // Sanitize excluded term IDs
+        $sanitized['excluded_term_ids'] = isset( $input['excluded_term_ids'] )
+            ? sanitize_textarea_field( $input['excluded_term_ids'] )
+            : '';
+        
+        // Sanitize excluded term slugs
+        $sanitized['excluded_term_slugs'] = isset( $input['excluded_term_slugs'] )
+            ? sanitize_textarea_field( $input['excluded_term_slugs'] )
             : '';
         
         // Sanitize disable users sitemap

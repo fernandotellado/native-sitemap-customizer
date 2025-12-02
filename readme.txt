@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 6.9
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -84,6 +84,10 @@ WordPress may cache the sitemap. Try clearing your cache plugin (if any) and tes
 
 Yes! You can exclude posts by ID (enter one ID per line) or by slug patterns (any post containing that text in its slug will be excluded).
 
+= Can I exclude specific taxonomy terms? =
+
+Yes! You can exclude taxonomy terms by ID (enter one ID per line) or by slug patterns (any taxonomy term containing that text in its slug will be excluded).
+
 = What's the recommended maximum URLs setting? =
 
 The default of 1,000 URLs per sitemap is recommended for most sites. Lower values can improve performance on large sites. The maximum allowed by the sitemap protocol is 50,000.
@@ -95,9 +99,16 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 3. Taxonomies selection options
 4. User role exclusion options
 5. Post exclusions per ID or Slug options
-6. Advanced settings
+6. Term exclusions per ID or Slug options
+7. Advanced settings
 
 == Changelog ==
+
+= 1.2.0 =
+* New: Exclude taxonomy terms (categories, tags, etc.) by ID
+* New: Exclude taxonomy terms containing specific text in their slug
+* Fixed: Use wp_safe_redirect() instead of wp_redirect() for improved security
+* Renamed exclusion sections for clarity (Post Exclusions / Term Exclusions)
 
 = 1.1.0 =
 * New: Override third-party plugin sitemap exclusions (e.g., Sensei LMS lessons now appear in sitemap by default)
@@ -120,6 +131,10 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 * Clean two-column admin interface
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New feature: Exclude taxonomy terms by ID and slug pattern
+Better security: Improved redirect handling in settings reset
 
 = 1.1.0 =
 Post types blocked by third-party plugins (like Sensei LMS lessons) now appear in sitemap automatically

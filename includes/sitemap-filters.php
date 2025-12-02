@@ -56,6 +56,9 @@ class AyudaWP_NSM_Sitemap_Filters {
         // Filter to exclude specific posts by ID and slug
         add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'filter_posts_query' ), 10, 2 );
         
+        // Filter to exclude specific taxonomy terms by ID and slug
+        add_filter( 'wp_sitemaps_taxonomies_query_args', array( $this, 'filter_terms_query' ), 10, 2 );
+        
         // Filter to exclude users provider completely or by role/ID
         add_filter( 'wp_sitemaps_add_provider', array( $this, 'maybe_remove_users_provider' ), 10, 2 );
         add_filter( 'wp_sitemaps_users_query_args', array( $this, 'filter_users_query' ) );
@@ -181,6 +184,81 @@ class AyudaWP_NSM_Sitemap_Filters {
                 if ( ! empty( $matching_ids ) ) {
                     $args['post__not_in'] = isset( $args['post__not_in'] ) 
                         ? array_merge( $args['post__not_in'], $matching_ids )
+                        : $matching_ids;
+                }
+            }
+        }
+        
+        return $args;
+    }
+    
+    /**
+     * Filter terms query to exclude specific taxonomy terms
+     * 
+     * @since 1.2.0
+     * @param array  $args     Query arguments for get_terms().
+     * @param string $taxonomy Taxonomy name.
+     * @return array Modified query arguments.
+     */
+    public function filter_terms_query( $args, $taxonomy ) {
+        // Get excluded term IDs from settings
+        if ( ! empty( $this->settings['excluded_term_ids'] ) ) {
+            $ids = array_map( 'trim', explode( "\n", $this->settings['excluded_term_ids'] ) );
+            $ids = array_filter( $ids, 'is_numeric' );
+            $excluded_ids = array_map( 'absint', $ids );
+            
+            if ( ! empty( $excluded_ids ) ) {
+                $args['exclude'] = isset( $args['exclude'] ) 
+                    ? array_merge( (array) $args['exclude'], $excluded_ids )
+                    : $excluded_ids;
+            }
+        }
+        
+        // Get terms with excluded slugs
+        if ( ! empty( $this->settings['excluded_term_slugs'] ) ) {
+            $slugs = array_map( 'trim', explode( "\n", $this->settings['excluded_term_slugs'] ) );
+            $slugs = array_filter( $slugs );
+            
+            if ( ! empty( $slugs ) ) {
+                // Build cache key for this query
+                $cache_key = 'ayudawp_nsm_excluded_term_slugs_' . md5( $taxonomy . serialize( $slugs ) );
+                $matching_ids = wp_cache_get( $cache_key, 'native-sitemap-customizer' );
+                
+                if ( false === $matching_ids ) {
+                    global $wpdb;
+                    $matching_ids = array();
+                    
+                    // Direct database query with caching - necessary for LIKE search on slug
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                    foreach ( $slugs as $slug ) {
+                        $sanitized_slug = $wpdb->esc_like( sanitize_title( $slug ) );
+                        
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                        $ids = $wpdb->get_col(
+                            $wpdb->prepare(
+                                "SELECT t.term_id FROM {$wpdb->terms} t
+                                INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
+                                WHERE tt.taxonomy = %s 
+                                AND t.slug LIKE %s",
+                                $taxonomy,
+                                '%' . $sanitized_slug . '%'
+                            )
+                        );
+                        
+                        if ( ! empty( $ids ) ) {
+                            $matching_ids = array_merge( $matching_ids, array_map( 'absint', $ids ) );
+                        }
+                    }
+                    
+                    $matching_ids = array_unique( $matching_ids );
+                    
+                    // Cache for 12 hours
+                    wp_cache_set( $cache_key, $matching_ids, 'native-sitemap-customizer', 12 * HOUR_IN_SECONDS );
+                }
+                
+                if ( ! empty( $matching_ids ) ) {
+                    $args['exclude'] = isset( $args['exclude'] ) 
+                        ? array_merge( (array) $args['exclude'], $matching_ids )
                         : $matching_ids;
                 }
             }
