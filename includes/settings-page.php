@@ -140,17 +140,14 @@ class AyudaWP_NSM_Settings_Page {
             if ( '0' === get_option( 'blog_public' ) ) {
                 $reading_url = admin_url( 'options-reading.php' );
                 ?>
-                <div class="notice notice-info ayudawp-nsm-promo is-dismissible" data-notice="promo">
+                <div class="notice notice-error">
                     <p>
-                        <strong><?php esc_html_e( 'Need help with your WordPress site?', 'native-sitemap-customizer' ); ?></strong><br>
+                        <strong><?php esc_html_e( 'Search Engine Visibility Disabled', 'native-sitemap-customizer' ); ?></strong><br>
                         <?php
                         printf(
-                            /* translators: %s: URL to AyudaWP services */
-                            esc_html__( 'We offer professional WordPress maintenance, optimization, and support services. Visit our %s page to contact us.', 'native-sitemap-customizer' ),
-                            sprintf(
-                                '<a href="https://servicios.ayudawp.com" target="_blank" rel="noopener"><strong>%s</strong></a>',
-                                esc_html__( 'WordPress Services', 'native-sitemap-customizer' )
-                            )
+                            /* translators: %s: URL to reading settings */
+                            esc_html__( 'Search engine indexing is currently disabled in your %s. Your sitemap configuration will have no effect until you enable indexing.', 'native-sitemap-customizer' ),
+                            '<a href="' . esc_url( $reading_url ) . '">' . esc_html__( 'Reading Settings', 'native-sitemap-customizer' ) . '</a>'
                         );
                         ?>
                     </p>
@@ -158,7 +155,7 @@ class AyudaWP_NSM_Settings_Page {
                 <?php
             }
             
-            // Show SEO plugin warning if applicable
+            // Show SEO plugin warning if applicable (always shown on settings page)
             $detected_plugins = AyudaWP_NSM_Plugin_Detector::detect_seo_plugins();
             if ( ! empty( $detected_plugins ) ) {
                 ?>
@@ -425,25 +422,20 @@ class AyudaWP_NSM_Settings_Page {
                 </ul>
             </div>
             
-            <?php
-            // Show promotional notice if not dismissed
-            if ( ! get_transient( 'ayudawp_nsm_promo_dismissed' ) ) {
-                ?>
-                <div class="notice notice-info ayudawp-nsm-promo is-dismissible" data-notice="promo">
-                    <p>
-                        <strong><?php esc_html_e( 'Need help with your WordPress site?', 'native-sitemap-customizer' ); ?></strong><br>
-                        <?php
-                        printf(
-                            /* translators: %s: URL to AyudaWP services */
-                            esc_html__( 'We offer professional WordPress maintenance, optimization, and support services. Visit our %s page to contact us.', 'native-sitemap-customizer' ),
-                            '<a href="https://servicios.ayudawp.com" target="_blank" rel="noopener"><strong>WordPress Services</strong></a>'
-                        );
-                        ?>
-                    </p>
-                </div>
-                <?php
-            }
-            ?>
+            <!-- Maintenance Services Promo -->
+            <div class="ayudawp-promo-box">
+                <h3><?php esc_html_e( 'WordPress Maintenance Services', 'native-sitemap-customizer' ); ?></h3>
+                <p><?php esc_html_e( 'Keep your WordPress site secure, fast, and always up to date with our professional maintenance services.', 'native-sitemap-customizer' ); ?></p>
+                <ul>
+                    <li><?php esc_html_e( 'Security monitoring and malware protection', 'native-sitemap-customizer' ); ?></li>
+                    <li><?php esc_html_e( 'Regular backups and updates', 'native-sitemap-customizer' ); ?></li>
+                    <li><?php esc_html_e( 'Performance optimization', 'native-sitemap-customizer' ); ?></li>
+                    <li><?php esc_html_e( 'Priority technical support', 'native-sitemap-customizer' ); ?></li>
+                </ul>
+                <a href="https://mantenimiento.ayudawp.com" target="_blank" rel="noopener" class="button button-primary">
+                    <?php esc_html_e( 'Learn more', 'native-sitemap-customizer' ); ?>
+                </a>
+            </div>
             
         </div>
         <?php

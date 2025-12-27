@@ -101,6 +101,40 @@
     line-height: 1.6;
 }
 
+/* Promo box styling */
+.ayudawp-promo-box {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-left: 4px solid #0073aa;
+    padding: 15px 20px;
+    margin-top: 30px;
+}
+
+.ayudawp-promo-box h3 {
+    margin: 0 0 10px 0;
+    color: #23282d;
+    font-size: 14px;
+}
+
+.ayudawp-promo-box p {
+    margin: 0 0 10px 0;
+}
+
+.ayudawp-promo-box ul {
+    list-style: disc;
+    padding-left: 20px;
+    margin: 10px 0;
+    columns: 2;
+}
+
+.ayudawp-promo-box li {
+    padding: 2px 0;
+}
+
+.ayudawp-promo-box .button-primary {
+    margin-top: 5px;
+}
+
 /* Textarea styling */
 .ayudawp-nsm-section textarea {
     font-family: Consolas, Monaco, monospace;

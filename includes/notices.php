@@ -1,6 +1,9 @@
 <?php
 /**
  * Admin notices handler
+ * 
+ * Uses options instead of transients for better compatibility with object cache
+ * (Redis, Memcached) used by hosting providers like SiteGround.
  */
 
 // Exit if accessed directly
@@ -35,6 +38,59 @@ class AyudaWP_NSM_Notices {
     }
     
     /**
+     * Check if a notice has been dismissed
+     * Uses options for better compatibility with object cache
+     *
+     * @param string $notice_type Notice type identifier.
+     * @return bool True if dismissed, false otherwise.
+     */
+    public static function is_notice_dismissed( $notice_type ) {
+        $dismissed = get_option( 'ayudawp_nsm_dismissed_notices', array() );
+        
+        if ( ! is_array( $dismissed ) ) {
+            $dismissed = array();
+        }
+        
+        if ( ! isset( $dismissed[ $notice_type ] ) ) {
+            return false;
+        }
+        
+        // Check if dismissal has expired
+        $expiry = isset( $dismissed[ $notice_type ]['expiry'] ) ? $dismissed[ $notice_type ]['expiry'] : 0;
+        
+        if ( $expiry > 0 && time() > $expiry ) {
+            // Expired, remove from dismissed list
+            unset( $dismissed[ $notice_type ] );
+            update_option( 'ayudawp_nsm_dismissed_notices', $dismissed );
+            return false;
+        }
+        
+        return true;
+    }
+    
+    /**
+     * Mark a notice as dismissed
+     *
+     * @param string $notice_type Notice type identifier.
+     * @param int    $duration    Duration in seconds (0 = permanent).
+     * @return bool True on success.
+     */
+    public static function dismiss_notice_type( $notice_type, $duration = 0 ) {
+        $dismissed = get_option( 'ayudawp_nsm_dismissed_notices', array() );
+        
+        if ( ! is_array( $dismissed ) ) {
+            $dismissed = array();
+        }
+        
+        $dismissed[ $notice_type ] = array(
+            'time'   => time(),
+            'expiry' => $duration > 0 ? time() + $duration : 0,
+        );
+        
+        return update_option( 'ayudawp_nsm_dismissed_notices', $dismissed );
+    }
+    
+    /**
      * Show admin notices
      */
     public function show_admin_notices() {
@@ -45,13 +101,13 @@ class AyudaWP_NSM_Notices {
             return;
         }
         
-        // Show noindex notice if not dismissed
-        if ( get_transient( 'ayudawp_nsm_noindex_notice' ) && '0' === get_option( 'blog_public' ) ) {
+        // Show noindex notice if not dismissed and indexing is disabled
+        if ( ! self::is_notice_dismissed( 'noindex' ) && '0' === get_option( 'blog_public' ) ) {
             $this->show_noindex_notice();
         }
         
         // Show SEO plugin notice if not dismissed
-        if ( ! get_transient( 'ayudawp_nsm_seo_plugin_dismissed' ) ) {
+        if ( ! self::is_notice_dismissed( 'seo_plugin' ) ) {
             $detected_plugins = AyudaWP_NSM_Plugin_Detector::detect_seo_plugins();
             if ( ! empty( $detected_plugins ) ) {
                 $this->show_seo_plugin_notice( $detected_plugins );
@@ -65,7 +121,7 @@ class AyudaWP_NSM_Notices {
     private function show_noindex_notice() {
         $reading_url = admin_url( 'options-reading.php' );
         ?>
-        <div class="notice notice-warning is-dismissible" data-notice="noindex">
+        <div class="notice notice-error is-dismissible ayudawp-nsm-notice" data-notice="noindex">
             <p>
                 <strong><?php esc_html_e( 'Native Sitemap Customizer:', 'native-sitemap-customizer' ); ?></strong>
                 <?php
@@ -85,7 +141,7 @@ class AyudaWP_NSM_Notices {
      */
     private function show_seo_plugin_notice( $plugins ) {
         ?>
-        <div class="notice notice-warning is-dismissible" data-notice="seo_plugin">
+        <div class="notice notice-warning is-dismissible ayudawp-nsm-notice" data-notice="seo_plugin">
             <p>
                 <strong><?php esc_html_e( 'Native Sitemap Customizer:', 'native-sitemap-customizer' ); ?></strong>
                 <?php
@@ -104,23 +160,40 @@ class AyudaWP_NSM_Notices {
      * Handle notice dismissal via AJAX
      */
     public function dismiss_notice() {
-        check_ajax_referer( 'ayudawp_nsm_dismiss_notice', 'nonce' );
+        // Verify nonce
+        if ( ! check_ajax_referer( 'ayudawp_nsm_dismiss_notice', 'nonce', false ) ) {
+            wp_send_json_error( array( 'message' => 'Invalid nonce' ) );
+        }
         
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error();
+            wp_send_json_error( array( 'message' => 'Permission denied' ) );
         }
         
         $notice_type = isset( $_POST['notice_type'] ) ? sanitize_key( $_POST['notice_type'] ) : '';
         
-        if ( 'noindex' === $notice_type ) {
-            delete_transient( 'ayudawp_nsm_noindex_notice' );
-        } elseif ( 'seo_plugin' === $notice_type ) {
-            set_transient( 'ayudawp_nsm_seo_plugin_dismissed', 1, YEAR_IN_SECONDS );
-        } elseif ( 'promo' === $notice_type ) {
-            set_transient( 'ayudawp_nsm_promo_dismissed', 1, MONTH_IN_SECONDS );
+        if ( empty( $notice_type ) ) {
+            wp_send_json_error( array( 'message' => 'No notice type provided' ) );
         }
         
-        wp_send_json_success();
+        // Set duration based on notice type
+        $duration = 0; // Permanent by default
+        
+        switch ( $notice_type ) {
+            case 'noindex':
+                $duration = WEEK_IN_SECONDS;
+                break;
+            case 'seo_plugin':
+                $duration = YEAR_IN_SECONDS;
+                break;
+        }
+        
+        $result = self::dismiss_notice_type( $notice_type, $duration );
+        
+        if ( $result ) {
+            wp_send_json_success( array( 'message' => 'Notice dismissed', 'type' => $notice_type ) );
+        } else {
+            wp_send_json_error( array( 'message' => 'Failed to save dismissal' ) );
+        }
     }
     
     /**
@@ -139,7 +212,8 @@ class AyudaWP_NSM_Notices {
             'ayudawp-nsm-admin-dismiss-notices',
             'nsmAdminNotices',
             array(
-                'nonce' => wp_create_nonce( 'ayudawp_nsm_dismiss_notice' ),
+                'nonce'   => wp_create_nonce( 'ayudawp_nsm_dismiss_notice' ),
+                'ajaxurl' => admin_url( 'admin-ajax.php' ),
             )
         );
     }

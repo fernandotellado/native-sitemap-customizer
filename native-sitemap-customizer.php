@@ -3,7 +3,7 @@
  * Plugin Name: Native Sitemap Customizer
  * Plugin URI: https://servicios.ayudawp.com
  * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com
  * Text Domain: native-sitemap-customizer
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants
-define( 'AYUDAWP_NSM_VERSION', '1.2.0' );
+define( 'AYUDAWP_NSM_VERSION', '1.2.1' );
 define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -100,20 +100,54 @@ class AyudaWP_Native_Sitemap_Manager {
             add_option( 'ayudawp_nsm_settings', $defaults );
         }
         
-        // Show noindex notice on activation if applicable
-        if ( '0' === get_option( 'blog_public' ) ) {
-            set_transient( 'ayudawp_nsm_noindex_notice', 1, WEEK_IN_SECONDS );
+        // Migrate old transients to new options system
+        $this->migrate_transients_to_options();
+        
+        // Initialize dismissed notices option if not exists
+        if ( false === get_option( 'ayudawp_nsm_dismissed_notices' ) ) {
+            add_option( 'ayudawp_nsm_dismissed_notices', array() );
         }
+    }
+    
+    /**
+     * Migrate old transients to options (for users updating from < 1.2.1)
+     */
+    private function migrate_transients_to_options() {
+        $dismissed = get_option( 'ayudawp_nsm_dismissed_notices', array() );
+        
+        if ( ! is_array( $dismissed ) ) {
+            $dismissed = array();
+        }
+        
+        // Migrate SEO plugin dismissal
+        if ( get_transient( 'ayudawp_nsm_seo_plugin_dismissed' ) ) {
+            $dismissed['seo_plugin'] = array(
+                'time'   => time(),
+                'expiry' => time() + YEAR_IN_SECONDS,
+            );
+            delete_transient( 'ayudawp_nsm_seo_plugin_dismissed' );
+        }
+        
+        // Clean up old transients
+        delete_transient( 'ayudawp_nsm_promo_dismissed' );
+        delete_transient( 'ayudawp_nsm_noindex_notice' );
+        
+        update_option( 'ayudawp_nsm_dismissed_notices', $dismissed );
     }
     
     /**
      * Plugin deactivation
      */
     public function deactivate() {
-        // Clean up transients
+        // Clean up old transients (for backwards compatibility)
         delete_transient( 'ayudawp_nsm_noindex_notice' );
         delete_transient( 'ayudawp_nsm_seo_plugin_notice' );
+        delete_transient( 'ayudawp_nsm_seo_plugin_dismissed' );
         delete_transient( 'ayudawp_nsm_promo_notice' );
+        delete_transient( 'ayudawp_nsm_promo_dismissed' );
+        
+        // Note: We don't delete ayudawp_nsm_dismissed_notices option on deactivation
+        // so user preferences are preserved if they reactivate the plugin
     }
 }
 

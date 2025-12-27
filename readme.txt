@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 6.9
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,6 +104,15 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 
 == Changelog ==
 
+= 1.2.1 =
+* Fixed: Admin notice dismissal now works correctly with object cache (Redis, Memcached)
+* Fixed: Notices no longer reappear after clearing cache in SG Optimizer, WP Rocket, or Cloudflare
+* Fixed: Noindex warning was incorrectly showing promotional content
+* Changed: Switched from transients to options for storing dismissed notices
+* Changed: Replaced dismissible promotional notice with static maintenance services box
+* Changed: Noindex notice now displays as error (red) instead of warning to better reflect its importance
+* Improved: Better JavaScript error handling for notice dismissal
+
 = 1.2.0 =
 * New: Exclude taxonomy terms (categories, tags, etc.) by ID
 * New: Exclude taxonomy terms containing specific text in their slug
@@ -131,6 +140,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 * Clean two-column admin interface
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Fixes admin notice dismissal issues with caching plugins (SG Optimizer, WP Rocket, Cloudflare). For best results, deactivate and reactivate the plugin after updating to ensure proper migration of settings.
 
 = 1.2.0 =
 New feature: Exclude taxonomy terms by ID and slug pattern
