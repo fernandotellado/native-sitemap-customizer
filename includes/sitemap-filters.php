@@ -21,6 +21,11 @@ class AyudaWP_NSM_Sitemap_Filters {
     private $settings;
     
     /**
+     * SEO Noindex Detector instance
+     */
+    private $noindex_detector;
+    
+    /**
      * Get instance
      */
     public static function get_instance() {
@@ -38,6 +43,11 @@ class AyudaWP_NSM_Sitemap_Filters {
             get_option( 'ayudawp_nsm_settings', array() ),
             AyudaWP_NSM_Settings_Register::get_defaults()
         );
+        
+        // Initialize noindex detector if feature is enabled
+        if ( ! empty( $this->settings['exclude_seo_noindex'] ) ) {
+            $this->noindex_detector = AyudaWP_NSM_SEO_Noindex_Detector::get_instance();
+        }
         
         $this->init_filters();
     }
@@ -189,6 +199,17 @@ class AyudaWP_NSM_Sitemap_Filters {
             }
         }
         
+        // Exclude posts marked as noindex by SEO plugins
+        if ( ! empty( $this->settings['exclude_seo_noindex'] ) && null !== $this->noindex_detector ) {
+            $noindex_ids = $this->noindex_detector->get_noindex_post_ids( $post_type );
+            
+            if ( ! empty( $noindex_ids ) ) {
+                $args['post__not_in'] = isset( $args['post__not_in'] ) 
+                    ? array_merge( $args['post__not_in'], $noindex_ids )
+                    : $noindex_ids;
+            }
+        }
+        
         return $args;
     }
     
@@ -261,6 +282,17 @@ class AyudaWP_NSM_Sitemap_Filters {
                         ? array_merge( (array) $args['exclude'], $matching_ids )
                         : $matching_ids;
                 }
+            }
+        }
+        
+        // Exclude terms marked as noindex by SEO plugins
+        if ( ! empty( $this->settings['exclude_seo_noindex'] ) && null !== $this->noindex_detector ) {
+            $noindex_ids = $this->noindex_detector->get_noindex_term_ids( $taxonomy );
+            
+            if ( ! empty( $noindex_ids ) ) {
+                $args['exclude'] = isset( $args['exclude'] ) 
+                    ? array_merge( (array) $args['exclude'], $noindex_ids )
+                    : $noindex_ids;
             }
         }
         

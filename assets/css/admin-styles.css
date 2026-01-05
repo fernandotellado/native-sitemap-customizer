@@ -179,3 +179,159 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Promo Cards Grid */
+.ayudawp-nsm-promo-cards {
+    background: #f9f9f9;
+    border-left: 4px solid #0073aa;
+}
+
+.ayudawp-nsm-promo-cards h2 {
+    border-bottom-color: #0073aa;
+}
+
+.ayudawp-promo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 15px;
+}
+
+@media (max-width: 1400px) {
+    .ayudawp-promo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 782px) {
+    .ayudawp-promo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ayudawp-promo-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 20px;
+    text-align: center;
+    transition: box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ayudawp-promo-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ayudawp-promo-card .dashicons {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: #0073aa;
+    margin-bottom: 15px;
+}
+
+.ayudawp-promo-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: #23282d;
+}
+
+.ayudawp-promo-card p {
+    font-size: 13px;
+    color: #646970;
+    margin: 0 0 15px 0;
+    line-height: 1.5;
+    flex-grow: 1;
+}
+
+.ayudawp-promo-card .button {
+    width: 100%;
+    text-align: center;
+    margin-top: auto;
+}
+
+/* Plugin Installer Modal */
+.ayudawp-plugin-installer {
+    padding: 0;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.ayudawp-plugin-installer .plugin-banner {
+    margin: -10px -10px 15px -10px;
+}
+
+.ayudawp-plugin-installer .plugin-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.ayudawp-plugin-installer .plugin-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.ayudawp-plugin-installer .plugin-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.ayudawp-plugin-installer .plugin-title h2 {
+    margin: 0 0 5px 0;
+    font-size: 20px;
+}
+
+.ayudawp-plugin-installer .plugin-author {
+    margin: 0;
+    color: #646970;
+    font-size: 13px;
+}
+
+.ayudawp-plugin-installer .plugin-description {
+    margin-bottom: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.ayudawp-plugin-installer .plugin-description h4,
+.ayudawp-plugin-installer .plugin-description h3 {
+    font-size: 14px;
+    margin: 10px 0 5px 0;
+}
+
+.ayudawp-plugin-installer .plugin-description ul {
+    margin: 5px 0 10px 20px;
+}
+
+.ayudawp-plugin-installer .plugin-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 10px 0;
+    border-top: 1px solid #dcdcde;
+    border-bottom: 1px solid #dcdcde;
+    margin-bottom: 15px;
+    font-size: 12px;
+    color: #646970;
+}
+
+.ayudawp-plugin-installer .plugin-meta span {
+    white-space: nowrap;
+}
+
+.ayudawp-plugin-installer .plugin-actions {
+    display: flex;
+    gap: 10px;
+}

@@ -25,6 +25,7 @@ class AyudaWP_NSM_Settings_Register {
             'excluded_term_ids'     => '',
             'excluded_term_slugs'   => '',
             'disable_users_sitemap' => false,
+            'exclude_seo_noindex'   => true,
         );
     }
     
@@ -103,6 +104,13 @@ class AyudaWP_NSM_Settings_Register {
         
         // Sanitize disable users sitemap
         $sanitized['disable_users_sitemap'] = isset( $input['disable_users_sitemap'] ) && $input['disable_users_sitemap'];
+        
+        // Sanitize exclude SEO noindex
+        $sanitized['exclude_seo_noindex'] = isset( $input['exclude_seo_noindex'] ) && $input['exclude_seo_noindex'];
+        
+        // Flush rewrite rules to ensure sitemap works correctly
+        // This is necessary when switching from other sitemap plugins
+        add_action( 'shutdown', 'flush_rewrite_rules' );
         
         return $sanitized;
     }

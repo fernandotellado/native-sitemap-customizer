@@ -37,7 +37,7 @@
                 }).length;
                 
                 if (lines > 0) {
-                    $counter.text(lines + ' ' + (lines === 1 ? 'entry' : 'entries'));
+                    $counter.text(lines + ' ' + (lines === 1 ? nsmAdmin.entry : nsmAdmin.entries));
                 } else {
                     $counter.text('');
                 }

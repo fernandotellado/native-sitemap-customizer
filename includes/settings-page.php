@@ -93,6 +93,9 @@ class AyudaWP_NSM_Settings_Page {
             return;
         }
         
+        // Thickbox for plugin installer modals
+        add_thickbox();
+        
         wp_enqueue_style(
             'ayudawp-nsm-admin',
             AYUDAWP_NSM_PLUGIN_URL . 'assets/css/admin-styles.css',
@@ -358,6 +361,38 @@ class AyudaWP_NSM_Settings_Page {
                                         </p>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <?php esc_html_e( 'SEO Plugin Integration', 'native-sitemap-customizer' ); ?>
+                                    </th>
+                                    <td>
+                                        <?php
+                                        $noindex_detector = AyudaWP_NSM_SEO_Noindex_Detector::get_instance();
+                                        $active_seo_plugins = $noindex_detector->get_active_seo_plugins();
+                                        ?>
+                                        <label>
+                                            <input type="checkbox" 
+                                                   name="ayudawp_nsm_settings[exclude_seo_noindex]" 
+                                                   value="1"
+                                                   <?php checked( $settings['exclude_seo_noindex'] ); ?>
+                                                   <?php disabled( empty( $active_seo_plugins ) ); ?>>
+                                            <?php esc_html_e( 'Automatically exclude noindex content', 'native-sitemap-customizer' ); ?>
+                                        </label>
+                                        <p class="description">
+                                            <?php if ( ! empty( $active_seo_plugins ) ) : ?>
+                                                <?php
+                                                printf(
+                                                    /* translators: %s: List of detected SEO plugins */
+                                                    esc_html__( 'Detected: %s. Posts and taxonomy terms marked as noindex will be automatically excluded from the sitemap.', 'native-sitemap-customizer' ),
+                                                    '<strong>' . esc_html( implode( ', ', $active_seo_plugins ) ) . '</strong>'
+                                                );
+                                                ?>
+                                            <?php else : ?>
+                                                <?php esc_html_e( 'No supported SEO plugin detected. Install Yoast SEO, Rank Math, All in One SEO, SEOPress, or The SEO Framework to use this feature.', 'native-sitemap-customizer' ); ?>
+                                            <?php endif; ?>
+                                        </p>
+                                    </td>
+                                </tr>
                             </table>
                         </div>
                         
@@ -422,19 +457,63 @@ class AyudaWP_NSM_Settings_Page {
                 </ul>
             </div>
             
-            <!-- Maintenance Services Promo -->
-            <div class="ayudawp-promo-box">
-                <h3><?php esc_html_e( 'WordPress Maintenance Services', 'native-sitemap-customizer' ); ?></h3>
-                <p><?php esc_html_e( 'Keep your WordPress site secure, fast, and always up to date with our professional maintenance services.', 'native-sitemap-customizer' ); ?></p>
-                <ul>
-                    <li><?php esc_html_e( 'Security monitoring and malware protection', 'native-sitemap-customizer' ); ?></li>
-                    <li><?php esc_html_e( 'Regular backups and updates', 'native-sitemap-customizer' ); ?></li>
-                    <li><?php esc_html_e( 'Performance optimization', 'native-sitemap-customizer' ); ?></li>
-                    <li><?php esc_html_e( 'Priority technical support', 'native-sitemap-customizer' ); ?></li>
-                </ul>
-                <a href="https://mantenimiento.ayudawp.com" target="_blank" rel="noopener" class="button button-primary">
-                    <?php esc_html_e( 'Learn more', 'native-sitemap-customizer' ); ?>
-                </a>
+            <!-- Plugins and Services Promo -->
+            <div class="ayudawp-nsm-section ayudawp-nsm-promo-cards">
+                <h2><?php esc_html_e( 'Need help?', 'native-sitemap-customizer' ); ?></h2>
+                <div class="ayudawp-promo-grid">
+                    
+                    <!-- Card 1: SEO Read More Buttons -->
+                    <div class="ayudawp-promo-card">
+                        <span class="dashicons dashicons-migrate"></span>
+                        <h3><?php esc_html_e( 'Want to improve your blog SEO?', 'native-sitemap-customizer' ); ?></h3>
+                        <p><?php esc_html_e( 'Convert "read more" links into buttons to eliminate duplicate links, improve crawl budget and optimize link juice distribution.', 'native-sitemap-customizer' ); ?></p>
+                        <a href="#TB_inline?width=770&height=550&inlineId=ayudawp-install-seo-read-more" class="button thickbox">
+                            <?php esc_html_e( 'Install SEO Read More Buttons', 'native-sitemap-customizer' ); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Card 2: AI Share & Summarize -->
+                    <div class="ayudawp-promo-card">
+                        <span class="dashicons dashicons-share"></span>
+                        <h3><?php esc_html_e( 'Want to improve your presence in AIs?', 'native-sitemap-customizer' ); ?></h3>
+                        <p><?php esc_html_e( 'Install our social sharing buttons plugin for social networks and AIs. Get your visitors to train the AIs while getting you incoming links and encouraging them to share your content.', 'native-sitemap-customizer' ); ?></p>
+                        <a href="#TB_inline?width=770&height=550&inlineId=ayudawp-install-ai-share" class="button thickbox">
+                            <?php esc_html_e( 'Install AI Share & Summarize', 'native-sitemap-customizer' ); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Card 3: VigIA -->
+                    <div class="ayudawp-promo-card">
+                        <span class="dashicons dashicons-visibility"></span>
+                        <h3><?php esc_html_e( 'Want to know which AIs crawl your site?', 'native-sitemap-customizer' ); ?></h3>
+                        <p><?php esc_html_e( 'Monitor and control the activity of over 50 AI crawlers on your site. Detailed analytics, bot blocking and robots.txt management in one plugin.', 'native-sitemap-customizer' ); ?></p>
+                        <a href="#TB_inline?width=770&height=550&inlineId=ayudawp-install-vigia" class="button thickbox">
+                            <?php esc_html_e( 'Install VigIA', 'native-sitemap-customizer' ); ?>
+                        </a>
+                    </div>
+                    
+                    <!-- Card 4: Maintenance Services -->
+                    <div class="ayudawp-promo-card">
+                        <span class="dashicons dashicons-hammer"></span>
+                        <h3><?php esc_html_e( 'Need help with your website?', 'native-sitemap-customizer' ); ?></h3>
+                        <p><?php esc_html_e( 'We offer professional maintenance services: security monitoring, regular backups, performance optimization and priority support.', 'native-sitemap-customizer' ); ?></p>
+                        <a href="https://mantenimiento.ayudawp.com" target="_blank" rel="noopener" class="button button-primary">
+                            <?php esc_html_e( 'Learn more', 'native-sitemap-customizer' ); ?>
+                        </a>
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <!-- Hidden plugin installer modals -->
+            <div id="ayudawp-install-seo-read-more" style="display:none;">
+                <?php $this->render_plugin_installer_modal( 'seo-read-more-buttons-ayudawp' ); ?>
+            </div>
+            <div id="ayudawp-install-ai-share" style="display:none;">
+                <?php $this->render_plugin_installer_modal( 'ai-share-summarize' ); ?>
+            </div>
+            <div id="ayudawp-install-vigia" style="display:none;">
+                <?php $this->render_plugin_installer_modal( 'vigia' ); ?>
             </div>
             
         </div>
@@ -458,5 +537,111 @@ class AyudaWP_NSM_Settings_Page {
 
         wp_safe_redirect( admin_url( 'options-general.php?page=native-sitemap-customizer' ) );
         exit;
+    }
+    
+    /**
+     * Render plugin installer modal content
+     *
+     * @param string $plugin_slug Plugin slug from WordPress.org.
+     */
+    private function render_plugin_installer_modal( $plugin_slug ) {
+        // Include plugin install functions
+        if ( ! function_exists( 'plugins_api' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+        }
+        
+        $plugin_info = plugins_api( 'plugin_information', array(
+            'slug'   => $plugin_slug,
+            'fields' => array(
+                'sections'       => true,
+                'short_description' => true,
+                'icons'          => true,
+                'banners'        => true,
+                'rating'         => true,
+                'num_ratings'    => true,
+                'downloaded'     => true,
+                'active_installs' => true,
+                'version'        => true,
+                'author'         => true,
+                'requires'       => true,
+                'tested'         => true,
+                'requires_php'   => true,
+                'last_updated'   => true,
+            ),
+        ) );
+        
+        if ( is_wp_error( $plugin_info ) ) {
+            echo '<p>' . esc_html__( 'Could not retrieve plugin information.', 'native-sitemap-customizer' ) . '</p>';
+            return;
+        }
+        
+        // Check if plugin is already installed
+        $installed_plugins = get_plugins();
+        $plugin_file = '';
+        foreach ( $installed_plugins as $file => $data ) {
+            if ( strpos( $file, $plugin_slug ) !== false ) {
+                $plugin_file = $file;
+                break;
+            }
+        }
+        
+        $is_installed = ! empty( $plugin_file );
+        $is_active = $is_installed && is_plugin_active( $plugin_file );
+        
+        ?>
+        <div class="ayudawp-plugin-installer">
+            <?php if ( ! empty( $plugin_info->banners['low'] ) ) : ?>
+                <div class="plugin-banner">
+                    <img src="<?php echo esc_url( $plugin_info->banners['low'] ); ?>" alt="<?php echo esc_attr( $plugin_info->name ); ?>">
+                </div>
+            <?php endif; ?>
+            
+            <div class="plugin-header">
+                <?php if ( ! empty( $plugin_info->icons['1x'] ) ) : ?>
+                    <img src="<?php echo esc_url( $plugin_info->icons['1x'] ); ?>" class="plugin-icon" alt="">
+                <?php endif; ?>
+                <div class="plugin-title">
+                    <h2><?php echo esc_html( $plugin_info->name ); ?></h2>
+                    <p class="plugin-author">
+                        <?php
+                        printf(
+                            /* translators: %s: plugin author */
+                            esc_html__( 'By %s', 'native-sitemap-customizer' ),
+                            wp_kses_post( $plugin_info->author )
+                        );
+                        ?>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="plugin-description">
+                <?php echo wp_kses_post( $plugin_info->sections['description'] ); ?>
+            </div>
+            
+            <div class="plugin-meta">
+                <span><strong><?php esc_html_e( 'Version:', 'native-sitemap-customizer' ); ?></strong> <?php echo esc_html( $plugin_info->version ); ?></span>
+                <span><strong><?php esc_html_e( 'Active installs:', 'native-sitemap-customizer' ); ?></strong> <?php echo esc_html( number_format_i18n( $plugin_info->active_installs ) ); ?>+</span>
+                <span><strong><?php esc_html_e( 'Tested up to:', 'native-sitemap-customizer' ); ?></strong> <?php echo esc_html( $plugin_info->tested ); ?></span>
+                <span><strong><?php esc_html_e( 'Requires PHP:', 'native-sitemap-customizer' ); ?></strong> <?php echo esc_html( $plugin_info->requires_php ); ?>+</span>
+            </div>
+            
+            <div class="plugin-actions">
+                <?php if ( $is_active ) : ?>
+                    <span class="button button-disabled"><?php esc_html_e( 'Active', 'native-sitemap-customizer' ); ?></span>
+                <?php elseif ( $is_installed ) : ?>
+                    <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . urlencode( $plugin_file ) ), 'activate-plugin_' . $plugin_file ) ); ?>" class="button button-primary">
+                        <?php esc_html_e( 'Activate', 'native-sitemap-customizer' ); ?>
+                    </a>
+                <?php else : ?>
+                    <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'update.php?action=install-plugin&plugin=' . urlencode( $plugin_slug ) ), 'install-plugin_' . $plugin_slug ) ); ?>" class="button button-primary">
+                        <?php esc_html_e( 'Install Now', 'native-sitemap-customizer' ); ?>
+                    </a>
+                <?php endif; ?>
+                <a href="<?php echo esc_url( 'https://wordpress.org/plugins/' . $plugin_slug . '/' ); ?>" target="_blank" rel="noopener" class="button">
+                    <?php esc_html_e( 'More Details', 'native-sitemap-customizer' ); ?>
+                </a>
+            </div>
+        </div>
+        <?php
     }
 }

@@ -3,11 +3,12 @@
  * Plugin Name: Native Sitemap Customizer
  * Plugin URI: https://servicios.ayudawp.com
  * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions.
- * Version: 1.2.1
+ * Version: 1.3.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com
  * Text Domain: native-sitemap-customizer
  * Requires at least: 5.5
+ * Tested up to: 6.9
  * Requires PHP: 7.4
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants
-define( 'AYUDAWP_NSM_VERSION', '1.2.1' );
+define( 'AYUDAWP_NSM_VERSION', '1.3.0' );
 define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -79,6 +80,7 @@ class AyudaWP_Native_Sitemap_Manager {
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/sitemap-filters.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/notices.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/plugin-detector.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/seo-noindex-detector.php';
     }
     
     /**
@@ -95,7 +97,10 @@ class AyudaWP_Native_Sitemap_Manager {
                 'excluded_user_ids'     => '',
                 'excluded_post_ids'     => '',
                 'excluded_slugs'        => '',
+                'excluded_term_ids'     => '',
+                'excluded_term_slugs'   => '',
                 'disable_users_sitemap' => false,
+                'exclude_seo_noindex'   => true,
             );
             add_option( 'ayudawp_nsm_settings', $defaults );
         }
@@ -107,6 +112,10 @@ class AyudaWP_Native_Sitemap_Manager {
         if ( false === get_option( 'ayudawp_nsm_dismissed_notices' ) ) {
             add_option( 'ayudawp_nsm_dismissed_notices', array() );
         }
+        
+        // Flush rewrite rules to ensure sitemap works correctly
+        // This is necessary when switching from other sitemap plugins
+        flush_rewrite_rules();
     }
     
     /**

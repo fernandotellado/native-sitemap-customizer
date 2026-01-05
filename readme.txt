@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 6.9
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,6 +20,7 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 * **Exclude Taxonomies**: Control which taxonomies appear in the sitemap
 * **User Control**: Exclude specific user roles, individual users, or disable the entire users sitemap for single-author sites
 * **Flexible Exclusions**: Exclude posts/pages by ID or by slug patterns
+* **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework
 * **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
 * **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
 * **Clean Interface**: Two-column layout for easy navigation and configuration
@@ -104,6 +105,13 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 
 == Changelog ==
 
+= 1.3.0 =
+* New: Auto-exclude posts and terms marked as noindex by SEO plugins
+* New: Supported SEO plugins: Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework
+* New: Plugin recommendations section with one-click installer
+* Improved: Automatic permalink flush on activation and settings save to prevent 404 errors on sitemap
+* Fixed: Entry/entries counter now properly internationalized
+
 = 1.2.1 =
 * Fixed: Admin notice dismissal now works correctly with object cache (Redis, Memcached)
 * Fixed: Notices no longer reappear after clearing cache in SG Optimizer, WP Rocket, or Cloudflare
@@ -140,6 +148,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 * Clean two-column admin interface
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+New feature: Auto-exclude noindex content from SEO plugins. Includes automatic permalink flush to prevent sitemap 404 errors.
 
 = 1.2.1 =
 Fixes admin notice dismissal issues with caching plugins (SG Optimizer, WP Rocket, Cloudflare). For best results, deactivate and reactivate the plugin after updating to ensure proper migration of settings.
