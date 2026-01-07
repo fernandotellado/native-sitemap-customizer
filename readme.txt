@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 6.9
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,6 +21,7 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 * **User Control**: Exclude specific user roles, individual users, or disable the entire users sitemap for single-author sites
 * **Flexible Exclusions**: Exclude posts/pages by ID or by slug patterns
 * **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework
+* **Smart Redirects**: Automatically redirect old sitemap URLs from SEO plugins to native WordPress sitemap (301)
 * **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
 * **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
 * **Clean Interface**: Two-column layout for easy navigation and configuration
@@ -36,7 +37,6 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 
 * WordPress 5.5 or higher (when native sitemaps were introduced)
 * PHP 7.4 or higher
-* SimpleXML PHP extension
 
 = How It Works =
 
@@ -63,7 +63,11 @@ No. This plugin manages the native WordPress sitemap (wp-sitemap.xml) that WordP
 
 = Will this conflict with my SEO plugin? =
 
-If your SEO plugin generates its own sitemap, there may be a conflict. The plugin will detect popular SEO plugins and warn you. We recommend disabling the sitemap feature in your SEO plugin.
+Old sitemap URLs from SEO plugins (like sitemap.xml, sitemap_index.xml, post-sitemap.xml, etc.) are automatically redirected to the native WordPress sitemap using 301 permanent redirects. This ensures search engines update their indexes and you don't lose any SEO value during the migration. However, we strongly recommend disabling the sitemap functionality in your SEO plugin to avoid unnecessary code execution, database queries, and potential redirect loops if the SEO plugin tries to redirect the native sitemap to its own.
+
+= What about content marked as noindex in my SEO plugin? =
+
+The plugin can automatically detect and exclude posts and taxonomy terms marked as noindex by popular SEO plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework). This feature is enabled by default in Advanced Settings and ensures your sitemap only includes content you actually want indexed by search engines.
 
 = Where is my sitemap located? =
 
@@ -105,12 +109,19 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 
 == Changelog ==
 
+= 1.4.0 =
+* New: Automatic 301 redirects from old SEO plugin sitemap URLs to native WordPress sitemap
+* Supported URL patterns: Yoast SEO, Rank Math, All in One SEO, SEOPress, Google XML Sitemaps
+* Redirects sitemap index URLs: sitemap.xml, sitemap_index.xml, sitemaps.xml
+* Redirects sub-sitemaps: post-sitemap.xml, page-sitemap.xml, category-sitemap.xml, author-sitemap.xml, etc.
+* Handles pagination: post-sitemap2.xml redirects to wp-sitemap-posts-post-2.xml
+
 = 1.3.0 =
 * New: Auto-exclude posts and terms marked as noindex by SEO plugins
 * New: Supported SEO plugins: Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework
 * New: Plugin recommendations section with one-click installer
-* Improved: Automatic permalink flush on activation and settings save to prevent 404 errors on sitemap
 * Fixed: Entry/entries counter now properly internationalized
+* Improved: Automatic permalink flush on activation and settings save to prevent 404 errors on sitemap
 
 = 1.2.1 =
 * Fixed: Admin notice dismissal now works correctly with object cache (Redis, Memcached)
@@ -149,6 +160,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 
 == Upgrade Notice ==
 
+= 1.4.0 =
+New feature: Automatic 301 redirects from old SEO plugin sitemap URLs. Prevents 404 errors when migrating from Yoast, Rank Math, AIOSEO, SEOPress, or Google XML Sitemaps.
+
 = 1.3.0 =
 New feature: Auto-exclude noindex content from SEO plugins. Includes automatic permalink flush to prevent sitemap 404 errors.
 
@@ -170,7 +184,18 @@ Initial release of Native Sitemap Customizer.
 
 == Support ==
 
-For support, please visit [https://servicios.ayudawp.com](https://servicios.ayudawp.com)
+Need help or have suggestions?
+
+* [Official website](https://servicios.ayudawp.com)
+* [WordPress support forum](https://wordpress.org/support/plugin/native-sitemap-customizer/)
+* [YouTube channel](https://www.youtube.com/AyudaWordPressES)
+* [Documentation and tutorials](https://ayudawp.com)
+
+Love the plugin? Please leave us a [5-star review](https://wordpress.org/support/plugin/native-sitemap-customizer/reviews/#new-post) and help spread the word!
+
+== About AyudaWP ==
+
+We are specialists in WordPress security, SEO, and performance optimization plugins. We create tools that solve real problems for WordPress site owners while maintaining the highest coding standards and accessibility requirements.
 
 == Privacy ==
 

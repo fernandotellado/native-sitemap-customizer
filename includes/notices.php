@@ -147,7 +147,7 @@ class AyudaWP_NSM_Notices {
                 <?php
                 printf(
                     /* translators: %s: List of detected plugins */
-                    esc_html__( 'We detected that you have %s active. We recommend disabling their sitemap functionality to avoid conflicts.', 'native-sitemap-customizer' ),
+                    esc_html__( 'We detected that you have %s active. Old sitemap URLs are automatically redirected to the native WordPress sitemap, but we recommend disabling their sitemap functionality to avoid unnecessary code execution, database queries, and potential redirect loops.', 'native-sitemap-customizer' ),
                     '<strong>' . esc_html( implode( ', ', $plugins ) ) . '</strong>'
                 );
                 ?>

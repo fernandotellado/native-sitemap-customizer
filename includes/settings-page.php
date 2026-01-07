@@ -168,7 +168,7 @@ class AyudaWP_NSM_Settings_Page {
                         <?php
                         printf(
                             /* translators: %s: List of detected plugins */
-                            esc_html__( 'The following SEO plugin(s) are active and may generate their own sitemaps: %s. We recommend disabling their sitemap functionality to avoid conflicts with this plugin.', 'native-sitemap-customizer' ),
+                            esc_html__( 'The following SEO plugin(s) are active and may generate their own sitemaps: %s. Old sitemap URLs are automatically redirected to the native WordPress sitemap, but we recommend disabling their sitemap functionality to avoid unnecessary code execution, database queries, and potential redirect loops if the SEO plugin tries to redirect the native sitemap to its own.', 'native-sitemap-customizer' ),
                             '<strong>' . esc_html( implode( ', ', $detected_plugins ) ) . '</strong>'
                         );
                         ?>
