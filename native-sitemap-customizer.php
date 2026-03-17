@@ -3,7 +3,7 @@
  * Plugin Name: Native Sitemap Customizer
  * Plugin URI: https://servicios.ayudawp.com
  * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com
  * Text Domain: native-sitemap-customizer
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants
-define( 'AYUDAWP_NSM_VERSION', '1.4.0' );
+define( 'AYUDAWP_NSM_VERSION', '1.5.0' );
 define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -84,6 +84,7 @@ class AyudaWP_Native_Sitemap_Manager {
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/plugin-detector.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/seo-noindex-detector.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/sitemap-redirects.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/class-nsm-promo-banner.php';
     }
     
     /**
@@ -104,8 +105,16 @@ class AyudaWP_Native_Sitemap_Manager {
                 'excluded_term_slugs'   => '',
                 'disable_users_sitemap' => false,
                 'exclude_seo_noindex'   => true,
+                'enable_lastmod'        => true,
             );
             add_option( 'ayudawp_nsm_settings', $defaults );
+        }
+        
+        // Add enable_lastmod to existing installations upgrading from < 1.5.0
+        $settings = get_option( 'ayudawp_nsm_settings', array() );
+        if ( ! isset( $settings['enable_lastmod'] ) ) {
+            $settings['enable_lastmod'] = true;
+            update_option( 'ayudawp_nsm_settings', $settings );
         }
         
         // Migrate old transients to new options system

@@ -26,6 +26,7 @@ class AyudaWP_NSM_Settings_Register {
             'excluded_term_slugs'   => '',
             'disable_users_sitemap' => false,
             'exclude_seo_noindex'   => true,
+            'enable_lastmod'        => true,
         );
     }
     
@@ -108,8 +109,12 @@ class AyudaWP_NSM_Settings_Register {
         // Sanitize exclude SEO noindex
         $sanitized['exclude_seo_noindex'] = isset( $input['exclude_seo_noindex'] ) && $input['exclude_seo_noindex'];
         
+        // Sanitize enable lastmod
+        $sanitized['enable_lastmod'] = isset( $input['enable_lastmod'] ) && $input['enable_lastmod'];
+        
         // Flush rewrite rules to ensure sitemap works correctly
-        // This is necessary when switching from other sitemap plugins
+        // This is necessary when switching from other sitemap plugins or when
+        // SEO/WooCommerce/LMS plugins are activated/deactivated
         add_action( 'shutdown', 'flush_rewrite_rules' );
         
         return $sanitized;

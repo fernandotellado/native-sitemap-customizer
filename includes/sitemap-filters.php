@@ -1,6 +1,9 @@
 <?php
 /**
  * Apply filters to WordPress native sitemap
+ * 
+ * @since 1.0.0
+ * @since 1.5.0 Added lastmod date support for posts, taxonomies, and users.
  */
 
 // Exit if accessed directly
@@ -75,6 +78,15 @@ class AyudaWP_NSM_Sitemap_Filters {
         
         // Filter to change max URLs per sitemap
         add_filter( 'wp_sitemaps_max_urls', array( $this, 'filter_max_urls' ) );
+        
+        // Lastmod date filters - WordPress core renderer supports the 'lastmod' key
+        // but doesn't populate it by default. Google has confirmed this is the only
+        // optional sitemap field they actively use for crawl prioritization.
+        if ( ! empty( $this->settings['enable_lastmod'] ) ) {
+            add_filter( 'wp_sitemaps_posts_entry', array( $this, 'add_post_lastmod' ), 10, 2 );
+            add_filter( 'wp_sitemaps_taxonomies_entry', array( $this, 'add_taxonomy_lastmod' ), 10, 3 );
+            add_filter( 'wp_sitemaps_users_entry', array( $this, 'add_user_lastmod' ), 10, 2 );
+        }
     }
     
     /**
@@ -342,5 +354,115 @@ class AyudaWP_NSM_Sitemap_Filters {
         return isset( $this->settings['max_urls'] ) && $this->settings['max_urls'] > 0
             ? absint( $this->settings['max_urls'] )
             : 1000;
+    }
+    
+    /**
+     * Add lastmod date to post sitemap entries
+     * 
+     * Uses the post's last modified date in W3C datetime format.
+     * WordPress core renderer already supports the 'lastmod' key.
+     *
+     * @since 1.5.0
+     * @param array   $sitemap_entry Sitemap entry data.
+     * @param WP_Post $post          Post object.
+     * @return array Modified sitemap entry.
+     */
+    public function add_post_lastmod( $sitemap_entry, $post ) {
+        if ( ! empty( $post->post_modified_gmt ) && '0000-00-00 00:00:00' !== $post->post_modified_gmt ) {
+            $sitemap_entry['lastmod'] = wp_date( 'Y-m-d\TH:i:sP', strtotime( $post->post_modified_gmt ) );
+        }
+        
+        return $sitemap_entry;
+    }
+    
+    /**
+     * Add lastmod date to taxonomy term sitemap entries
+     * 
+     * Uses the most recently modified post within the term as the lastmod date.
+     *
+     * @since 1.5.0
+     * @param array   $sitemap_entry Sitemap entry data.
+     * @param int     $term_id       Term ID.
+     * @param string  $taxonomy      Taxonomy name.
+     * @return array Modified sitemap entry.
+     */
+    public function add_taxonomy_lastmod( $sitemap_entry, $term_id, $taxonomy ) {
+        // Get the most recent post modification date for this term
+        $cache_key = 'ayudawp_nsm_term_lastmod_' . $term_id;
+        $lastmod = wp_cache_get( $cache_key, 'native-sitemap-customizer' );
+        
+        if ( false === $lastmod ) {
+            $latest_post = get_posts( array(
+                'numberposts' => 1,
+                'post_status' => 'publish',
+                'orderby'     => 'modified',
+                'order'       => 'DESC',
+                'tax_query'   => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+                    array(
+                        'taxonomy' => $taxonomy,
+                        'terms'    => $term_id,
+                    ),
+                ),
+                'fields' => 'ids',
+            ) );
+            
+            if ( ! empty( $latest_post ) ) {
+                $modified = get_post_modified_time( 'Y-m-d\TH:i:sP', true, $latest_post[0] );
+                $lastmod = $modified ? $modified : '';
+            } else {
+                $lastmod = '';
+            }
+            
+            // Cache for 12 hours
+            wp_cache_set( $cache_key, $lastmod, 'native-sitemap-customizer', 12 * HOUR_IN_SECONDS );
+        }
+        
+        if ( ! empty( $lastmod ) ) {
+            $sitemap_entry['lastmod'] = $lastmod;
+        }
+        
+        return $sitemap_entry;
+    }
+    
+    /**
+     * Add lastmod date to user sitemap entries
+     * 
+     * Uses the most recently modified post by the user as the lastmod date.
+     *
+     * @since 1.5.0
+     * @param array   $sitemap_entry Sitemap entry data.
+     * @param WP_User $user          User object.
+     * @return array Modified sitemap entry.
+     */
+    public function add_user_lastmod( $sitemap_entry, $user ) {
+        $cache_key = 'ayudawp_nsm_user_lastmod_' . $user->ID;
+        $lastmod = wp_cache_get( $cache_key, 'native-sitemap-customizer' );
+        
+        if ( false === $lastmod ) {
+            $latest_post = get_posts( array(
+                'numberposts' => 1,
+                'post_status' => 'publish',
+                'author'      => $user->ID,
+                'orderby'     => 'modified',
+                'order'       => 'DESC',
+                'fields'      => 'ids',
+            ) );
+            
+            if ( ! empty( $latest_post ) ) {
+                $modified = get_post_modified_time( 'Y-m-d\TH:i:sP', true, $latest_post[0] );
+                $lastmod = $modified ? $modified : '';
+            } else {
+                $lastmod = '';
+            }
+            
+            // Cache for 12 hours
+            wp_cache_set( $cache_key, $lastmod, 'native-sitemap-customizer', 12 * HOUR_IN_SECONDS );
+        }
+        
+        if ( ! empty( $lastmod ) ) {
+            $sitemap_entry['lastmod'] = $lastmod;
+        }
+        
+        return $sitemap_entry;
     }
 }

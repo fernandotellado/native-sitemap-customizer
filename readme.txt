@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 6.9
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,6 +16,7 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 
 = Features =
 
+* **Lastmod Dates**: Adds last modification dates to every URL in the sitemap (Google's most used optional field)
 * **Exclude Post Types**: Remove any custom post type from the sitemap
 * **Exclude Taxonomies**: Control which taxonomies appear in the sitemap
 * **User Control**: Exclude specific user roles, individual users, or disable the entire users sitemap for single-author sites
@@ -25,11 +26,12 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 * **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
 * **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
 * **Clean Interface**: Two-column layout for easy navigation and configuration
+* **Clean Uninstall**: All plugin data is removed from the database when the plugin is deleted
 
 = Perfect For =
 
 * Sites that don't need a full SEO plugin
-* Developers who want granular sitemap control
+* Developers who want full control over every sitemap detail
 * Anyone looking to optimize their WordPress native sitemap
 * Sites using headless WordPress or custom SEO solutions
 
@@ -60,6 +62,10 @@ Native Sitemap Customizer works by applying filters to WordPress's built-in site
 = Does this plugin create its own sitemap? =
 
 No. This plugin manages the native WordPress sitemap (wp-sitemap.xml) that WordPress generates automatically since version 5.5.
+
+= What are lastmod dates and why do they matter? =
+
+Lastmod dates tell search engines when a URL was last modified. Google has explicitly stated this is the only optional sitemap field they actively use to prioritize crawling. WordPress core supports this field but doesn't populate it by default - our plugin fills that gap.
 
 = Will this conflict with my SEO plugin? =
 
@@ -97,6 +103,10 @@ Yes! You can exclude taxonomy terms by ID (enter one ID per line) or by slug pat
 
 The default of 1,000 URLs per sitemap is recommended for most sites. Lower values can improve performance on large sites. The maximum allowed by the sitemap protocol is 50,000.
 
+= What happens when I delete the plugin? =
+
+All plugin settings and data are completely removed from your database. Your WordPress native sitemap will continue to work with default settings.
+
 == Screenshots ==
 
 1. Native Sitemap settings page
@@ -108,6 +118,14 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 7. Advanced settings
 
 == Changelog ==
+
+= 1.5.0 =
+* New: Lastmod dates - adds last modification dates to posts, taxonomy terms, and user sitemap entries
+* New: Uninstall handler - all plugin data is cleaned from database on deletion
+* New: Rotative promotional banner with full AyudaWP plugin catalog
+* Improved: Settings page redesign with aligned grid layout, info bar, and collapsible tips
+* Improved: Saving settings always flushes permalinks, recommended after activating/deactivating SEO, WooCommerce, or LMS plugins
+* Removed: Heavy plugins_api() calls on settings page (replaced by lightweight Thickbox links)
 
 = 1.4.0 =
 * New: Automatic 301 redirects from old SEO plugin sitemap URLs to native WordPress sitemap
@@ -159,6 +177,9 @@ The default of 1,000 URLs per sitemap is recommended for most sites. Lower value
 * Clean two-column admin interface
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+New: Lastmod dates for better SEO crawling. Redesigned settings page. Clean uninstall. Permalink flush on every save.
 
 = 1.4.0 =
 New feature: Automatic 301 redirects from old SEO plugin sitemap URLs. Prevents 404 errors when migrating from Yoast, Rank Math, AIOSEO, SEOPress, or Google XML Sitemaps.
