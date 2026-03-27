@@ -192,6 +192,14 @@ class NSM_Promo_Banner {
                 'button'      => __( 'Request a quote', 'native-sitemap-customizer' ),
                 'url'         => 'https://servicios.ayudawp.com/producto/desarrollo-wordpress/',
             ),
+            'hosting' => array(
+                'icon'        => 'dashicons-cloud-saved',
+                'title'       => __( 'Hosting built for WordPress', 'native-sitemap-customizer' ),
+                'description' => __( 'Google Cloud servers, automatic geo-located daily backups, and 24/7 expert support. Speed, security, and migration tools included.', 'native-sitemap-customizer' ),
+                'button'      => __( 'Learn more', 'native-sitemap-customizer' ),
+                /* translators: SiteGround affiliate URL. Change this URL in translations to use a localized landing page. */
+                'url'         => __( 'https://stgrnd.co/telladowpbox', 'native-sitemap-customizer' ),
+            ),
         );
     }
 

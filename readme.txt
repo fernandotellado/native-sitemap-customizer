@@ -2,8 +2,8 @@
 Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
-Tested up to: 6.9
-Stable tag: 1.5.0
+Tested up to: 7.0
+Stable tag: 1.5.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -118,6 +118,10 @@ All plugin settings and data are completely removed from your database. Your Wor
 7. Advanced settings
 
 == Changelog ==
+
+= 1.5.1 =
+* Fix: Fixed promotional banner button alignment on WordPress 7.0 due to core CSS specificity changes
+* Tested up to WordPress 7.0
 
 = 1.5.0 =
 * New: Lastmod dates - adds last modification dates to posts, taxonomy terms, and user sitemap entries
