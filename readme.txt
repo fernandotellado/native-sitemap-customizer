@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,7 +21,7 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 * **Exclude Taxonomies**: Control which taxonomies appear in the sitemap
 * **User Control**: Exclude specific user roles, individual users, or disable the entire users sitemap for single-author sites
 * **Flexible Exclusions**: Exclude posts/pages by ID or by slug patterns
-* **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework
+* **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, NoIndexer
 * **Smart Redirects**: Automatically redirect old sitemap URLs from SEO plugins to native WordPress sitemap (301)
 * **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
 * **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
@@ -43,6 +43,12 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 = How It Works =
 
 Native Sitemap Customizer works by applying filters to WordPress's built-in sitemap functionality. It doesn't generate its own sitemap - it simply controls what appears in the native wp-sitemap.xml that WordPress creates.
+
+= Do you really need a full SEO plugin? =
+
+Most WordPress sites don't need a 100-feature SEO plugin just to manage a sitemap or set noindex rules. WordPress already generates a native sitemap and a robots.txt file — the two core pieces search engines need to crawl your site properly.
+
+Native Sitemap Customizer handles the sitemap side: decide what content appears in your XML sitemap. For noindex control, [NoIndexer](https://wordpress.org/plugins/noindexer/) lets you mark entire post types or individual posts as noindex without any bloat. Together with the robots.txt that WordPress generates automatically, you have everything essential for technical SEO — no bloat, no unused features, no performance overhead.
 
 = Important Notes =
 
@@ -73,7 +79,7 @@ Old sitemap URLs from SEO plugins (like sitemap.xml, sitemap_index.xml, post-sit
 
 = What about content marked as noindex in my SEO plugin? =
 
-The plugin can automatically detect and exclude posts and taxonomy terms marked as noindex by popular SEO plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework). This feature is enabled by default in Advanced Settings and ensures your sitemap only includes content you actually want indexed by search engines.
+The plugin can automatically detect and exclude posts and taxonomy terms marked as noindex by popular SEO plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework) and by [NoIndexer](https://wordpress.org/plugins/noindexer/). This feature is enabled by default in Advanced Settings and ensures your sitemap only includes content you actually want indexed by search engines.
 
 = Where is my sitemap located? =
 
@@ -118,6 +124,12 @@ All plugin settings and data are completely removed from your database. Your Wor
 7. Advanced settings
 
 == Changelog ==
+
+= 1.6.0 =
+* New: NoIndexer integration — automatically excludes posts marked as noindex by NoIndexer from the sitemap
+* New: NoIndexer added to the SEO Plugin Integration detection and promo banner catalog
+* Changed: Tips & Recommendations section is now collapsed by default
+* Tested up to WordPress 7.0
 
 = 1.5.1 =
 * Fix: Fixed promotional banner button alignment on WordPress 7.0 due to core CSS specificity changes

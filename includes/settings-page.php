@@ -397,7 +397,7 @@ class AyudaWP_NSM_Settings_Page {
                                             );
                                             ?>
                                         <?php else : ?>
-                                            <?php esc_html_e( 'No supported SEO plugin detected. Install Yoast SEO, Rank Math, All in One SEO, SEOPress, or The SEO Framework to use this feature.', 'native-sitemap-customizer' ); ?>
+                                            <?php esc_html_e( 'No supported SEO plugin detected. Install Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, or NoIndexer to use this feature.', 'native-sitemap-customizer' ); ?>
                                         <?php endif; ?>
                                     </p>
                                 </td>
@@ -443,8 +443,8 @@ class AyudaWP_NSM_Settings_Page {
             </form>
             
             <!-- Tips and Recommendations (collapsible) -->
-            <details class="ayudawp-nsm-tips-accordion" open>
-                <summary><?php esc_html_e( 'Tips and Recommendations', 'native-sitemap-customizer' ); ?></summary>
+            <details class="ayudawp-nsm-tips-accordion">
+                <summary><?php esc_html_e( 'Tips & Recommendations', 'native-sitemap-customizer' ); ?></summary>
                 <div class="ayudawp-nsm-tips-content">
                     <ul>
                         <li>

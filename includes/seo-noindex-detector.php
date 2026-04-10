@@ -71,6 +71,9 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
         // The SEO Framework
         $noindex_ids = array_merge( $noindex_ids, $this->get_theseoframework_noindex_posts( $post_type ) );
         
+        // NoIndexer
+        $noindex_ids = array_merge( $noindex_ids, $this->get_noindexer_noindex_posts( $post_type ) );
+        
         $noindex_ids = array_unique( array_filter( $noindex_ids ) );
         
         // Cache for 12 hours
@@ -419,6 +422,48 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
     }
     
     /**
+     * Get NoIndexer noindex posts
+     * Uses static method Noindexer_Frontend::is_noindex() for full priority logic,
+     * falls back to meta key _noindexer_noindex for direct DB query.
+     *
+     * @since 1.6.0
+     */
+    private function get_noindexer_noindex_posts( $post_type ) {
+        if ( ! $this->is_noindexer_active() ) {
+            return array();
+        }
+        
+        global $wpdb;
+        
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $post_ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT ID FROM {$wpdb->posts}
+                WHERE post_type = %s
+                AND post_status = 'publish'",
+                $post_type
+            )
+        );
+        
+        if ( empty( $post_ids ) ) {
+            return array();
+        }
+        
+        $noindex_ids = array();
+        
+        // Use the static method for full priority resolution (individual meta + bulk rules + exclusions)
+        if ( class_exists( 'Noindexer_Frontend' ) && method_exists( 'Noindexer_Frontend', 'is_noindex' ) ) {
+            foreach ( $post_ids as $post_id ) {
+                if ( Noindexer_Frontend::is_noindex( (int) $post_id ) ) {
+                    $noindex_ids[] = absint( $post_id );
+                }
+            }
+        }
+        
+        return $noindex_ids;
+    }
+    
+    /**
      * Check if Yoast SEO is active
      */
     private function is_yoast_active() {
@@ -454,6 +499,15 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
     }
     
     /**
+     * Check if NoIndexer is active
+     *
+     * @since 1.6.0
+     */
+    private function is_noindexer_active() {
+        return class_exists( 'Noindexer_Frontend' ) || is_plugin_active( 'noindexer/noindexer.php' );
+    }
+    
+    /**
      * Check if any supported SEO plugin is active
      *
      * @return bool
@@ -463,7 +517,8 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
             || $this->is_rankmath_active() 
             || $this->is_aioseo_active() 
             || $this->is_seopress_active() 
-            || $this->is_theseoframework_active();
+            || $this->is_theseoframework_active()
+            || $this->is_noindexer_active();
     }
     
     /**
@@ -488,6 +543,9 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
         }
         if ( $this->is_theseoframework_active() ) {
             $plugins[] = 'The SEO Framework';
+        }
+        if ( $this->is_noindexer_active() ) {
+            $plugins[] = 'NoIndexer';
         }
         
         return $plugins;

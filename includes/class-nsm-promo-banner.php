@@ -148,11 +148,17 @@ class NSM_Promo_Banner {
                 'description' => __( 'Display your scheduled and future posts on the frontend to gain and retain visits.', 'native-sitemap-customizer' ),
                 'button'      => __( 'Install Scheduled Posts Showcase', 'native-sitemap-customizer' ),
             ),
+            'noindexer' => array(
+                'icon'        => 'dashicons-dismiss',
+                'title'       => __( 'Control search engine indexing', 'native-sitemap-customizer' ),
+                'description' => __( 'Lightweight noindex manager. Mark entire post types or individual posts as noindex without a full SEO plugin. Quick Edit, bulk actions, and editor integration.', 'native-sitemap-customizer' ),
+                'button'      => __( 'Install NoIndexer', 'native-sitemap-customizer' ),
+            ),
             'periscopio' => array(
                 'icon'        => 'dashicons-rss',
                 'title'       => __( 'Custom Dashboard News', 'native-sitemap-customizer' ),
                 'description' => __( 'Add your own custom feeds and links to the news and events dashboard widget and replace WordPress default one.', 'native-sitemap-customizer' ),
-                'button'      => __( 'Install Periscopio', 'native-sitemap-customizer' ),
+                'button'      => __( 'Install Periscope', 'native-sitemap-customizer' ),
             ),
         );
     }
