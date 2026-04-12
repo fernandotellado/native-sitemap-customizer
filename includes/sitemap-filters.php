@@ -4,6 +4,7 @@
  * 
  * @since 1.0.0
  * @since 1.5.0 Added lastmod date support for posts, taxonomies, and users.
+ * @since 1.6.1 Fixed filter_post_types to respect third-party plugin exclusions.
  */
 
 // Exit if accessed directly
@@ -60,7 +61,7 @@ class AyudaWP_NSM_Sitemap_Filters {
      * @since 1.1.0
      */
     private function init_filters() {
-        // Filter to manage post types in sitemap (priority 99 to run after other plugins)
+        // Filter to manage post types in sitemap (priority 99 to apply user exclusions last)
         add_filter( 'wp_sitemaps_post_types', array( $this, 'filter_post_types' ), 99 );
         
         // Filter to exclude taxonomies
@@ -92,28 +93,18 @@ class AyudaWP_NSM_Sitemap_Filters {
     /**
      * Filter post types in sitemap
      * 
-     * This runs at priority 99 to execute after other plugins (like Sensei LMS)
-     * that may have removed public post types. We re-add all public post types
-     * first, then apply the user's exclusion settings.
+     * Runs at priority 99 to ensure user exclusions are applied after any
+     * other plugins have modified the post types array. Does not re-add
+     * post types removed by other plugins, as those exclusions may be
+     * intentional (e.g. noindex plugins, LMS plugins).
+     *
+     * @since 1.0.0
+     * @since 1.6.1 Removed reconstruction of post types list to respect third-party exclusions.
      */
     public function filter_post_types( $post_types ) {
-        // Get all public post types that should be in the sitemap
-        $all_public_post_types = get_post_types( array( 'public' => true ), 'objects' );
-        
-        // Remove attachments (WordPress core excludes these)
-        unset( $all_public_post_types['attachment'] );
-        
-        // Filter to only viewable post types (same logic as WordPress core)
-        $all_public_post_types = array_filter( $all_public_post_types, 'is_post_type_viewable' );
-        
-        // Re-add any public post types that were removed by other plugins
-        foreach ( $all_public_post_types as $post_type_name => $post_type_object ) {
-            if ( ! isset( $post_types[ $post_type_name ] ) ) {
-                $post_types[ $post_type_name ] = $post_type_object;
-            }
-        }
-        
-        // Now apply user exclusions
+        // Apply user exclusions to the post types array as received.
+        // Other plugins may have already removed post types for valid reasons
+        // (e.g. noindex plugins), so we do not re-add them.
         if ( ! empty( $this->settings['excluded_post_types'] ) ) {
             foreach ( $this->settings['excluded_post_types'] as $excluded_type ) {
                 unset( $post_types[ $excluded_type ] );

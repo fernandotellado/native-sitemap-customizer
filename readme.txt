@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -125,6 +125,10 @@ All plugin settings and data are completely removed from your database. Your Wor
 
 == Changelog ==
 
+= 1.6.1 =
+* Fix: Post types excluded by third-party plugins (e.g. NoIndexer) are no longer re-added to the sitemap — respects legitimate exclusions from other plugins
+* Changed: Reverts the override behavior introduced in 1.1.0 that re-added all public post types regardless of third-party filters
+
 = 1.6.0 =
 * New: NoIndexer integration — automatically excludes posts marked as noindex by NoIndexer from the sitemap
 * New: NoIndexer added to the SEO Plugin Integration detection and promo banner catalog
@@ -194,6 +198,9 @@ All plugin settings and data are completely removed from your database. Your Wor
 
 == Upgrade Notice ==
 
+= 1.6.1 =
+Fix: Post types excluded by other plugins are now respected. If you use NoIndexer or similar plugins, this prevents excluded content from reappearing in the sitemap.
+
 = 1.5.0 =
 New: Lastmod dates for better SEO crawling. Redesigned settings page. Clean uninstall. Permalink flush on every save.
 
@@ -232,7 +239,7 @@ Love the plugin? Please leave us a [5-star review](https://wordpress.org/support
 
 == About AyudaWP ==
 
-We are specialists in WordPress security, SEO, and performance optimization plugins. We create tools that solve real problems for WordPress site owners while maintaining the highest coding standards and accessibility requirements.
+We are specialists in WordPress security, SEO, AI and performance optimization plugins. We create tools that solve real problems for WordPress site owners while maintaining the highest coding standards and accessibility requirements.
 
 == Privacy ==
 
