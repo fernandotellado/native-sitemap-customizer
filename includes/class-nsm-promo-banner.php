@@ -160,6 +160,12 @@ class NSM_Promo_Banner {
                 'description' => __( 'Add your own custom feeds and links to the news and events dashboard widget and replace WordPress default one.', 'native-sitemap-customizer' ),
                 'button'      => __( 'Install Periscope', 'native-sitemap-customizer' ),
             ),
+            'core-diet' => array(
+            'icon'        => 'dashicons-food',
+            'title'       => __( 'Reduce WordPress Fat', 'native-sitemap-customizer' ),
+            'description' => __( 'Put your WordPress on a diet. Disable unnecessary default features to improve performance and reduce bloat.', 'native-sitemap-customizer' ),
+            'button'      => __( 'Install DietPress', 'native-sitemap-customizer' ),
+        ),
         );
     }
 

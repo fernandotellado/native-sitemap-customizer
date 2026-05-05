@@ -1,11 +1,12 @@
 <?php
 /**
  * SEO Plugin Noindex Detector
- * 
+ *
  * Detects content marked as noindex by popular SEO plugins.
- * Supports: Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework.
- * 
+ * Supports: Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, NoIndexer, Slim SEO, SureRank.
+ *
  * @since 1.3.0
+ * @since 1.7.0 Added Slim SEO and SureRank integrations.
  */
 
 // Exit if accessed directly
@@ -73,15 +74,21 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
         
         // NoIndexer
         $noindex_ids = array_merge( $noindex_ids, $this->get_noindexer_noindex_posts( $post_type ) );
-        
+
+        // Slim SEO
+        $noindex_ids = array_merge( $noindex_ids, $this->get_slim_seo_noindex_posts( $post_type ) );
+
+        // SureRank
+        $noindex_ids = array_merge( $noindex_ids, $this->get_surerank_noindex_posts( $post_type ) );
+
         $noindex_ids = array_unique( array_filter( $noindex_ids ) );
-        
+
         // Cache for 12 hours
         wp_cache_set( $cache_key, $noindex_ids, $this->cache_group, 12 * HOUR_IN_SECONDS );
-        
+
         return $noindex_ids;
     }
-    
+
     /**
      * Get all term IDs marked as noindex by any supported SEO plugin
      *
@@ -112,12 +119,18 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
         
         // The SEO Framework
         $noindex_ids = array_merge( $noindex_ids, $this->get_theseoframework_noindex_terms( $taxonomy ) );
-        
+
+        // Slim SEO
+        $noindex_ids = array_merge( $noindex_ids, $this->get_slim_seo_noindex_terms( $taxonomy ) );
+
+        // SureRank
+        $noindex_ids = array_merge( $noindex_ids, $this->get_surerank_noindex_terms( $taxonomy ) );
+
         $noindex_ids = array_unique( array_filter( $noindex_ids ) );
-        
+
         // Cache for 12 hours
         wp_cache_set( $cache_key, $noindex_ids, $this->cache_group, 12 * HOUR_IN_SECONDS );
-        
+
         return $noindex_ids;
     }
     
@@ -464,6 +477,140 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
     }
     
     /**
+     * Get Slim SEO noindex posts
+     *
+     * Meta key: slim_seo (serialized array, key 'noindex' as boolean)
+     *
+     * @since 1.7.0
+     */
+    private function get_slim_seo_noindex_posts( $post_type ) {
+        if ( ! $this->is_slim_seo_active() ) {
+            return array();
+        }
+
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT p.ID, pm.meta_value FROM {$wpdb->posts} p
+                INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+                WHERE p.post_type = %s
+                AND p.post_status = 'publish'
+                AND pm.meta_key = 'slim_seo'",
+                $post_type
+            )
+        );
+
+        $noindex_ids = array();
+        foreach ( $results as $row ) {
+            $data = maybe_unserialize( $row->meta_value );
+            if ( is_array( $data ) && ! empty( $data['noindex'] ) ) {
+                $noindex_ids[] = absint( $row->ID );
+            }
+        }
+
+        return $noindex_ids;
+    }
+
+    /**
+     * Get Slim SEO noindex terms
+     *
+     * Term meta: slim_seo (same array structure as posts)
+     *
+     * @since 1.7.0
+     */
+    private function get_slim_seo_noindex_terms( $taxonomy ) {
+        if ( ! $this->is_slim_seo_active() ) {
+            return array();
+        }
+
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT t.term_id, tm.meta_value FROM {$wpdb->terms} t
+                INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
+                INNER JOIN {$wpdb->termmeta} tm ON t.term_id = tm.term_id
+                WHERE tt.taxonomy = %s
+                AND tm.meta_key = 'slim_seo'",
+                $taxonomy
+            )
+        );
+
+        $noindex_ids = array();
+        foreach ( $results as $row ) {
+            $data = maybe_unserialize( $row->meta_value );
+            if ( is_array( $data ) && ! empty( $data['noindex'] ) ) {
+                $noindex_ids[] = absint( $row->term_id );
+            }
+        }
+
+        return $noindex_ids;
+    }
+
+    /**
+     * Get SureRank noindex posts
+     *
+     * Meta key: surerank_settings_post_no_index (value: 'yes' = noindex)
+     *
+     * @since 1.7.0
+     */
+    private function get_surerank_noindex_posts( $post_type ) {
+        if ( ! $this->is_surerank_active() ) {
+            return array();
+        }
+
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT p.ID FROM {$wpdb->posts} p
+                INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+                WHERE p.post_type = %s
+                AND p.post_status = 'publish'
+                AND pm.meta_key = 'surerank_settings_post_no_index'
+                AND pm.meta_value = 'yes'",
+                $post_type
+            )
+        );
+
+        return array_map( 'absint', $ids );
+    }
+
+    /**
+     * Get SureRank noindex terms
+     *
+     * Term meta: surerank_settings_post_no_index (same key naming for terms)
+     *
+     * @since 1.7.0
+     */
+    private function get_surerank_noindex_terms( $taxonomy ) {
+        if ( ! $this->is_surerank_active() ) {
+            return array();
+        }
+
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT t.term_id FROM {$wpdb->terms} t
+                INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
+                INNER JOIN {$wpdb->termmeta} tm ON t.term_id = tm.term_id
+                WHERE tt.taxonomy = %s
+                AND tm.meta_key = 'surerank_settings_post_no_index'
+                AND tm.meta_value = 'yes'",
+                $taxonomy
+            )
+        );
+
+        return array_map( 'absint', $ids );
+    }
+
+    /**
      * Check if Yoast SEO is active
      */
     private function is_yoast_active() {
@@ -506,21 +653,41 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
     private function is_noindexer_active() {
         return class_exists( 'Noindexer_Frontend' ) || is_plugin_active( 'noindexer/noindexer.php' );
     }
-    
+
+    /**
+     * Check if Slim SEO is active
+     *
+     * @since 1.7.0
+     */
+    private function is_slim_seo_active() {
+        return defined( 'SLIM_SEO_VER' ) || is_plugin_active( 'slim-seo/slim-seo.php' );
+    }
+
+    /**
+     * Check if SureRank is active
+     *
+     * @since 1.7.0
+     */
+    private function is_surerank_active() {
+        return defined( 'SURERANK_VERSION' ) || is_plugin_active( 'surerank/surerank.php' );
+    }
+
     /**
      * Check if any supported SEO plugin is active
      *
      * @return bool
      */
     public function has_seo_plugin() {
-        return $this->is_yoast_active() 
-            || $this->is_rankmath_active() 
-            || $this->is_aioseo_active() 
-            || $this->is_seopress_active() 
+        return $this->is_yoast_active()
+            || $this->is_rankmath_active()
+            || $this->is_aioseo_active()
+            || $this->is_seopress_active()
             || $this->is_theseoframework_active()
-            || $this->is_noindexer_active();
+            || $this->is_noindexer_active()
+            || $this->is_slim_seo_active()
+            || $this->is_surerank_active();
     }
-    
+
     /**
      * Get list of active SEO plugins
      *
@@ -528,7 +695,7 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
      */
     public function get_active_seo_plugins() {
         $plugins = array();
-        
+
         if ( $this->is_yoast_active() ) {
             $plugins[] = 'Yoast SEO';
         }
@@ -547,7 +714,13 @@ class AyudaWP_NSM_SEO_Noindex_Detector {
         if ( $this->is_noindexer_active() ) {
             $plugins[] = 'NoIndexer';
         }
-        
+        if ( $this->is_slim_seo_active() ) {
+            $plugins[] = 'Slim SEO';
+        }
+        if ( $this->is_surerank_active() ) {
+            $plugins[] = 'SureRank';
+        }
+
         return $plugins;
     }
 }

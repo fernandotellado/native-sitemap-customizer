@@ -111,7 +111,7 @@ class AyudaWP_NSM_Settings_Register {
         
         // Sanitize enable lastmod
         $sanitized['enable_lastmod'] = isset( $input['enable_lastmod'] ) && $input['enable_lastmod'];
-        
+
         // Flush rewrite rules to ensure sitemap works correctly
         // This is necessary when switching from other sitemap plugins or when
         // SEO/WooCommerce/LMS plugins are activated/deactivated

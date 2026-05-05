@@ -397,7 +397,7 @@ class AyudaWP_NSM_Settings_Page {
                                             );
                                             ?>
                                         <?php else : ?>
-                                            <?php esc_html_e( 'No supported SEO plugin detected. Install Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, or NoIndexer to use this feature.', 'native-sitemap-customizer' ); ?>
+                                            <?php esc_html_e( 'No supported SEO plugin detected. Install Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, NoIndexer, Slim SEO, or SureRank to use this feature.', 'native-sitemap-customizer' ); ?>
                                         <?php endif; ?>
                                     </p>
                                 </td>
@@ -408,14 +408,14 @@ class AyudaWP_NSM_Settings_Page {
                                 </th>
                                 <td>
                                     <label>
-                                        <input type="checkbox" 
-                                               name="ayudawp_nsm_settings[enable_lastmod]" 
+                                        <input type="checkbox"
+                                               name="ayudawp_nsm_settings[enable_lastmod]"
                                                value="1"
                                                <?php checked( $settings['enable_lastmod'] ); ?>>
-                                        <?php esc_html_e( 'Include lastmod dates in sitemap entries', 'native-sitemap-customizer' ); ?>
+                                        <?php esc_html_e( 'Include lastmod dates in sitemap entries and index', 'native-sitemap-customizer' ); ?>
                                     </label>
                                     <p class="description">
-                                        <?php esc_html_e( 'Adds the last modification date to each URL in the sitemap. Google uses this to prioritize crawling of recently updated content.', 'native-sitemap-customizer' ); ?>
+                                        <?php esc_html_e( 'Adds the last modification date to each URL in the sitemap and to every entry in the sitemap index. Google uses this to prioritize crawling of recently updated content.', 'native-sitemap-customizer' ); ?>
                                     </p>
                                 </td>
                             </tr>

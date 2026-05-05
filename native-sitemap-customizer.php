@@ -3,7 +3,7 @@
  * Plugin Name: Native Sitemap Customizer
  * Plugin URI: https://servicios.ayudawp.com
  * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions.
- * Version: 1.6.1
+ * Version: 1.7.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com
  * Text Domain: native-sitemap-customizer
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants
-define( 'AYUDAWP_NSM_VERSION', '1.6.1' );
+define( 'AYUDAWP_NSM_VERSION', '1.7.0' );
 define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -109,7 +109,7 @@ class AyudaWP_Native_Sitemap_Manager {
             );
             add_option( 'ayudawp_nsm_settings', $defaults );
         }
-        
+
         // Add enable_lastmod to existing installations upgrading from < 1.5.0
         $settings = get_option( 'ayudawp_nsm_settings', array() );
         if ( ! isset( $settings['enable_lastmod'] ) ) {

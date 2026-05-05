@@ -1,11 +1,14 @@
 <?php
 /**
  * Sitemap Redirects Handler
- * 
- * Redirects old sitemap URLs from SEO plugins to native WordPress sitemap.
- * Supports: Yoast SEO, Rank Math, All in One SEO, SEOPress, Google XML Sitemaps.
- * 
+ *
+ * Redirects old sitemap URLs from SEO and sitemap plugins to native WordPress sitemap.
+ * Supports: Yoast SEO, Rank Math, All in One SEO, SEOPress, Google XML Sitemaps,
+ * XML Sitemap & Google News, Dynamic XML Sitemaps Generator for Google, Sitemap by BestWebSoft, Jetpack.
+ *
  * @since 1.4.0
+ * @since 1.7.0 Redirect non-mappable types (news, image, video) to the main index
+ *              instead of generating 404 URLs.
  */
 
 // Exit if accessed directly
@@ -190,23 +193,42 @@ class AyudaWP_NSM_Sitemap_Redirects {
             'tags'     => array( 'provider' => 'taxonomies', 'type' => 'post_tag' ),
             'post_tag' => array( 'provider' => 'taxonomies', 'type' => 'post_tag' ),
         );
-        
+
         // Check special mappings first
         if ( isset( $type_mappings[ $type ] ) ) {
             $mapping = $type_mappings[ $type ];
-            
+
             if ( 'users' === $mapping['provider'] ) {
                 return home_url( '/wp-sitemap-users-' . $page . '.xml' );
             }
-            
+
             return home_url( '/wp-sitemap-' . $mapping['provider'] . '-' . $mapping['type'] . '-' . $page . '.xml' );
         }
-        
+
+        // Types that other sitemap plugins generate but the WordPress native
+        // sitemap does not provide an equivalent for. Redirect these to the main
+        // index so search engines can discover the actual sitemaps from there
+        // instead of getting a 404.
+        $unmappable_types = array(
+            'news',
+            'google-news',
+            'image',
+            'image-sitemap',
+            'video',
+            'video-sitemap',
+            'misc',
+            'index',
+        );
+
+        if ( in_array( $type, $unmappable_types, true ) ) {
+            return home_url( '/wp-sitemap.xml' );
+        }
+
         // Determine if it's a post type or taxonomy
         if ( 'taxonomy' === $hint || $this->is_taxonomy( $type ) ) {
             return home_url( '/wp-sitemap-taxonomies-' . $type . '-' . $page . '.xml' );
         }
-        
+
         // Default to post type
         return home_url( '/wp-sitemap-posts-' . $type . '-' . $page . '.xml' );
     }

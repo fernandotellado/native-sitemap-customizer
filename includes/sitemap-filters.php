@@ -1,10 +1,11 @@
 <?php
 /**
  * Apply filters to WordPress native sitemap
- * 
+ *
  * @since 1.0.0
  * @since 1.5.0 Added lastmod date support for posts, taxonomies, and users.
  * @since 1.6.1 Fixed filter_post_types to respect third-party plugin exclusions.
+ * @since 1.7.0 Added lastmod date support for sitemap index entries.
  */
 
 // Exit if accessed directly
@@ -87,6 +88,7 @@ class AyudaWP_NSM_Sitemap_Filters {
             add_filter( 'wp_sitemaps_posts_entry', array( $this, 'add_post_lastmod' ), 10, 2 );
             add_filter( 'wp_sitemaps_taxonomies_entry', array( $this, 'add_taxonomy_lastmod' ), 10, 3 );
             add_filter( 'wp_sitemaps_users_entry', array( $this, 'add_user_lastmod' ), 10, 2 );
+            add_filter( 'wp_sitemaps_index_entry', array( $this, 'add_index_lastmod' ), 10, 4 );
         }
     }
     
@@ -218,7 +220,7 @@ class AyudaWP_NSM_Sitemap_Filters {
     
     /**
      * Filter terms query to exclude specific taxonomy terms
-     * 
+     *
      * @since 1.2.0
      * @param array  $args     Query arguments for get_terms().
      * @param string $taxonomy Taxonomy name.
@@ -428,7 +430,7 @@ class AyudaWP_NSM_Sitemap_Filters {
     public function add_user_lastmod( $sitemap_entry, $user ) {
         $cache_key = 'ayudawp_nsm_user_lastmod_' . $user->ID;
         $lastmod = wp_cache_get( $cache_key, 'native-sitemap-customizer' );
-        
+
         if ( false === $lastmod ) {
             $latest_post = get_posts( array(
                 'numberposts' => 1,
@@ -438,22 +440,135 @@ class AyudaWP_NSM_Sitemap_Filters {
                 'order'       => 'DESC',
                 'fields'      => 'ids',
             ) );
-            
+
             if ( ! empty( $latest_post ) ) {
                 $modified = get_post_modified_time( 'Y-m-d\TH:i:sP', true, $latest_post[0] );
                 $lastmod = $modified ? $modified : '';
             } else {
                 $lastmod = '';
             }
-            
+
             // Cache for 12 hours
             wp_cache_set( $cache_key, $lastmod, 'native-sitemap-customizer', 12 * HOUR_IN_SECONDS );
         }
-        
+
         if ( ! empty( $lastmod ) ) {
             $sitemap_entry['lastmod'] = $lastmod;
         }
-        
+
         return $sitemap_entry;
+    }
+
+    /**
+     * Add lastmod date to sitemap index entries
+     *
+     * Computes the most recent modification date within each sub-sitemap
+     * and adds it to the sitemap index page (wp-sitemap.xml). All paginated
+     * entries of the same provider/subtype share the same lastmod for
+     * efficiency — strict per-page accuracy would require one query per
+     * index entry, which is excessive for the marginal precision gain.
+     *
+     * @since 1.7.0
+     * @param array  $sitemap_entry  Sitemap index entry data.
+     * @param string $object_type    Object type ('post', 'term', 'user').
+     * @param string $object_subtype Object subtype (post type, taxonomy name, or empty for users).
+     * @param int    $page           Page number of the sub-sitemap.
+     * @return array Modified sitemap index entry.
+     */
+    public function add_index_lastmod( $sitemap_entry, $object_type, $object_subtype, $page ) {
+        $lastmod = $this->get_provider_lastmod( $object_type, $object_subtype );
+
+        if ( ! empty( $lastmod ) ) {
+            $sitemap_entry['lastmod'] = $lastmod;
+        }
+
+        return $sitemap_entry;
+    }
+
+    /**
+     * Get the most recent modification date for a sitemap provider
+     *
+     * Cached for 12 hours to match the existing per-entry lastmod caches.
+     *
+     * @since 1.7.0
+     * @param string $object_type    Object type ('post', 'term', 'user').
+     * @param string $object_subtype Object subtype.
+     * @return string Lastmod date in W3C format, or empty string if none.
+     */
+    private function get_provider_lastmod( $object_type, $object_subtype ) {
+        $cache_key = 'ayudawp_nsm_index_lastmod_' . sanitize_key( $object_type ) . '_' . sanitize_key( $object_subtype );
+        $lastmod   = wp_cache_get( $cache_key, 'native-sitemap-customizer' );
+
+        if ( false !== $lastmod ) {
+            return $lastmod;
+        }
+
+        $lastmod = '';
+
+        switch ( $object_type ) {
+            case 'post':
+                if ( ! empty( $object_subtype ) ) {
+                    $lastmod = $this->query_latest_post_modified( array(
+                        'post_type'   => $object_subtype,
+                        'post_status' => 'publish',
+                    ) );
+                }
+                break;
+
+            case 'term':
+                if ( ! empty( $object_subtype ) ) {
+                    // Most recent published post that has any term in this taxonomy.
+                    // Acts as a proxy for "something changed in any term archive of this taxonomy".
+                    $lastmod = $this->query_latest_post_modified( array(
+                        'post_status' => 'publish',
+                        'tax_query'   => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+                            array(
+                                'taxonomy' => $object_subtype,
+                                'operator' => 'EXISTS',
+                            ),
+                        ),
+                    ) );
+                }
+                break;
+
+            case 'user':
+                // Users sitemap covers author archives. Most recent published post
+                // is a fair proxy since publishing always updates an author archive.
+                $lastmod = $this->query_latest_post_modified( array(
+                    'post_status' => 'publish',
+                ) );
+                break;
+        }
+
+        // Cache for 12 hours (matches existing lastmod caches)
+        wp_cache_set( $cache_key, $lastmod, 'native-sitemap-customizer', 12 * HOUR_IN_SECONDS );
+
+        return $lastmod;
+    }
+
+    /**
+     * Run a query for the most recently modified post and return its date in W3C format
+     *
+     * @since 1.7.0
+     * @param array $args Additional get_posts() arguments to merge with the query defaults.
+     * @return string Modification date in W3C format, or empty string if no posts found.
+     */
+    private function query_latest_post_modified( $args ) {
+        $defaults = array(
+            'numberposts' => 1,
+            'orderby'     => 'modified',
+            'order'       => 'DESC',
+            'fields'      => 'ids',
+        );
+
+        $latest_post = get_posts( wp_parse_args( $args, $defaults ) );
+
+        if ( empty( $latest_post ) ) {
+            return '';
+        }
+
+        $modified = get_post_modified_time( 'Y-m-d\TH:i:sP', true, $latest_post[0] );
+
+        return $modified ? $modified : '';
     }
 }

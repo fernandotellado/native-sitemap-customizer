@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,13 +16,13 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 
 = Features =
 
-* **Lastmod Dates**: Adds last modification dates to every URL in the sitemap (Google's most used optional field)
+* **Lastmod Dates**: Adds last modification dates to every URL in the sitemap and to every entry in the sitemap index (Google's most used optional field)
 * **Exclude Post Types**: Remove any custom post type from the sitemap
 * **Exclude Taxonomies**: Control which taxonomies appear in the sitemap
 * **User Control**: Exclude specific user roles, individual users, or disable the entire users sitemap for single-author sites
 * **Flexible Exclusions**: Exclude posts/pages by ID or by slug patterns
-* **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, NoIndexer
-* **Smart Redirects**: Automatically redirect old sitemap URLs from SEO plugins to native WordPress sitemap (301)
+* **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, NoIndexer, Slim SEO, SureRank
+* **Smart Redirects**: Automatically redirect old sitemap URLs from SEO and sitemap plugins (Yoast, Rank Math, AIOSEO, SEOPress, Google XML Sitemaps, XML Sitemap & Google News, Dynamic XML Sitemaps Generator for Google, Sitemap by BestWebSoft, Jetpack) to the native WordPress sitemap (301)
 * **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
 * **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
 * **Clean Interface**: Two-column layout for easy navigation and configuration
@@ -79,7 +79,7 @@ Old sitemap URLs from SEO plugins (like sitemap.xml, sitemap_index.xml, post-sit
 
 = What about content marked as noindex in my SEO plugin? =
 
-The plugin can automatically detect and exclude posts and taxonomy terms marked as noindex by popular SEO plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework) and by [NoIndexer](https://wordpress.org/plugins/noindexer/). This feature is enabled by default in Advanced Settings and ensures your sitemap only includes content you actually want indexed by search engines.
+The plugin can automatically detect and exclude posts and taxonomy terms marked as noindex by popular SEO plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO, SureRank) and by [NoIndexer](https://wordpress.org/plugins/noindexer/). This feature is enabled by default in Advanced Settings and ensures your sitemap only includes content you actually want indexed by search engines.
 
 = Where is my sitemap located? =
 
@@ -124,6 +124,15 @@ All plugin settings and data are completely removed from your database. Your Wor
 7. Advanced settings
 
 == Changelog ==
+
+= 1.7.0 =
+* New: Lastmod dates in the sitemap index (wp-sitemap.xml) — every entry now reports the most recent modification date of its sub-sitemap, complementing the existing per-URL lastmod
+* New: Slim SEO integration — automatically excludes posts and taxonomy terms marked as noindex by Slim SEO from the sitemap
+* New: SureRank integration — automatically excludes posts and taxonomy terms marked as noindex by SureRank from the sitemap
+* New: Conflict warnings for additional sitemap-generating plugins: Dynamic XML Sitemaps Generator for Google, Sitemap by BestWebSoft, and Jetpack (when its sitemap module is active)
+* New: Old sitemap URL redirects now cover non-mappable types (news, image, video, misc) — they redirect to the main native sitemap index instead of returning 404
+* New: DietPress added to the recommended plugins catalog
+* Improved: Lastmod toggle now controls both per-entry and index-level dates from a single setting
 
 = 1.6.1 =
 * Fix: Post types excluded by third-party plugins (e.g. NoIndexer) are no longer re-added to the sitemap — respects legitimate exclusions from other plugins
@@ -198,33 +207,8 @@ All plugin settings and data are completely removed from your database. Your Wor
 
 == Upgrade Notice ==
 
-= 1.6.1 =
-Fix: Post types excluded by other plugins are now respected. If you use NoIndexer or similar plugins, this prevents excluded content from reappearing in the sitemap.
-
-= 1.5.0 =
-New: Lastmod dates for better SEO crawling. Redesigned settings page. Clean uninstall. Permalink flush on every save.
-
-= 1.4.0 =
-New feature: Automatic 301 redirects from old SEO plugin sitemap URLs. Prevents 404 errors when migrating from Yoast, Rank Math, AIOSEO, SEOPress, or Google XML Sitemaps.
-
-= 1.3.0 =
-New feature: Auto-exclude noindex content from SEO plugins. Includes automatic permalink flush to prevent sitemap 404 errors.
-
-= 1.2.1 =
-Fixes admin notice dismissal issues with caching plugins (SG Optimizer, WP Rocket, Cloudflare). For best results, deactivate and reactivate the plugin after updating to ensure proper migration of settings.
-
-= 1.2.0 =
-New feature: Exclude taxonomy terms by ID and slug pattern
-Better security: Improved redirect handling in settings reset
-
-= 1.1.0 =
-Post types blocked by third-party plugins (like Sensei LMS lessons) now appear in sitemap automatically
-
-= 1.0.1 =
-Plugin tested with WordPress 6.9 (and it works)
-
-= 1.0.0 =
-Initial release of Native Sitemap Customizer.
+= 1.7.0 =
+New: Lastmod dates in the sitemap index, plus integrations with Slim SEO and SureRank for noindex detection, and conflict warnings/redirects for more sitemap-generating plugins (Jetpack module, Dynamic XML Sitemaps Generator for Google, Sitemap by BestWebSoft).
 
 == Support ==
 
