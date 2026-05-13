@@ -288,3 +288,68 @@
     display: inline-block;
     margin-bottom: 5px;
 }
+
+/* ==========================================================================
+   Native SEO Suite sibling notice
+   Rendered by NSEO_Core_Sibling_Detector when another family plugin is active.
+   ========================================================================== */
+
+.ayudawp-nsm-suite-notice {
+    background: var(--nseo-accent, #f0f6fc);
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 4px;
+}
+
+.ayudawp-nsm-suite-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.ayudawp-nsm-suite-heading > .dashicons {
+    color: var(--nseo-brand, #2271b1);
+}
+
+.ayudawp-nsm-suite-notice > p {
+    margin: 0 0 10px;
+    color: #50575e;
+}
+
+.ayudawp-nsm-suite-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ayudawp-nsm-suite-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+.ayudawp-nsm-suite-card > .dashicons {
+    color: var(--nseo-brand, #2271b1);
+}
+
+.ayudawp-nsm-suite-card a {
+    text-decoration: none;
+}
+
+.ayudawp-nsm-suite-card a:hover strong {
+    text-decoration: underline;
+}
+
+.ayudawp-nsm-suite-scope {
+    color: var(--nseo-muted, #646970);
+    font-size: 12px;
+}

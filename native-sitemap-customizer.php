@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Native Sitemap Customizer
+ * Plugin Name: Native SEO Sitemap Customizer
  * Plugin URI: https://servicios.ayudawp.com
- * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions.
- * Version: 1.7.0
+ * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions. Part of the Native SEO Suite.
+ * Version: 1.8.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com
  * Text Domain: native-sitemap-customizer
@@ -19,10 +19,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants
-define( 'AYUDAWP_NSM_VERSION', '1.7.0' );
+define( 'AYUDAWP_NSM_VERSION', '1.8.0' );
 define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+
+// Native SEO Core — shared library for the Native SEO family of plugins.
+// Loads `NSEO_Core_Promo_Banner` and `NSEO_Core_Sibling_Detector`. First-
+// loaded-wins: if a sibling plugin already loaded a copy of the core
+// earlier in the request, this require returns silently and the existing
+// classes remain in use.
+require_once AYUDAWP_NSM_PLUGIN_DIR . 'native-seo-core/native-seo-core.php';
 
 /**
  * Load plugin functionality
@@ -84,7 +91,6 @@ class AyudaWP_Native_Sitemap_Manager {
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/plugin-detector.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/seo-noindex-detector.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/sitemap-redirects.php';
-        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/class-nsm-promo-banner.php';
     }
     
     /**

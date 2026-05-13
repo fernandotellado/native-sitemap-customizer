@@ -80,8 +80,8 @@ class AyudaWP_NSM_Settings_Page {
      */
     public function add_settings_page() {
         add_options_page(
-            __( 'Sitemap Settings', 'native-sitemap-customizer' ),
-            __( 'Sitemap', 'native-sitemap-customizer' ),
+            __( 'Native SEO Sitemap Customizer', 'native-sitemap-customizer' ),
+            __( '<> Sitemap', 'native-sitemap-customizer' ),
             'manage_options',
             'native-sitemap-customizer',
             array( $this, 'render_settings_page' )
@@ -98,11 +98,21 @@ class AyudaWP_NSM_Settings_Page {
         
         // Thickbox for plugin installer modals in promo banner
         add_thickbox();
-        
+
+        // Native SEO Core shared tokens and primitives. Loaded as a dependency
+        // of the host admin.css so its CSS variables (`--nseo-brand`, etc.)
+        // and shared classes (`.nseo-notice`) are available throughout.
+        wp_enqueue_style(
+            'nseo-core-shared',
+            AYUDAWP_NSM_PLUGIN_URL . 'native-seo-core/assets/shared.css',
+            array(),
+            defined( 'NSEO_CORE_VERSION' ) ? NSEO_CORE_VERSION : '1.0.1'
+        );
+
         wp_enqueue_style(
             'ayudawp-nsm-admin',
             AYUDAWP_NSM_PLUGIN_URL . 'assets/css/admin-styles.css',
-            array(),
+            array( 'dashicons', 'nseo-core-shared' ),
             AYUDAWP_NSM_VERSION
         );
         
@@ -140,18 +150,25 @@ class AyudaWP_NSM_Settings_Page {
         ?>
         <div class="wrap">
             <h1>
-                <span class="dashicons dashicons-networking" style="font-size: 28px; width: 28px; height: 28px; margin-right: 4px; color: #2271b1; vertical-align: middle;"></span>
+                <span class="dashicons dashicons-embed-generic" style="font-size: 28px; width: 28px; height: 28px; margin-right: 4px; color: #2271b1; vertical-align: middle;"></span>
                 <?php echo esc_html( get_admin_page_title() ); ?>
             </h1>
-            
+
+            <?php
+            if ( class_exists( 'NSEO_Core_Sibling_Detector', false ) ) {
+                NSEO_Core_Sibling_Detector::render( 'native-sitemap-customizer', 'ayudawp-nsm' );
+            }
+            ?>
+
             <?php
             // Show noindex warning if applicable
             if ( '0' === get_option( 'blog_public' ) ) {
                 $reading_url = admin_url( 'options-reading.php' );
                 ?>
-                <div class="notice notice-error">
+                <div class="nseo-notice nseo-notice--error">
+                    <span class="dashicons dashicons-warning" aria-hidden="true"></span>
                     <p>
-                        <strong><?php esc_html_e( 'Search Engine Visibility Disabled', 'native-sitemap-customizer' ); ?></strong><br>
+                        <strong><?php esc_html_e( 'Search Engine Visibility Disabled.', 'native-sitemap-customizer' ); ?></strong>
                         <?php
                         printf(
                             /* translators: %s: URL to reading settings */
@@ -163,14 +180,15 @@ class AyudaWP_NSM_Settings_Page {
                 </div>
                 <?php
             }
-            
+
             // Show SEO plugin warning if applicable (always shown on settings page)
             $detected_plugins = AyudaWP_NSM_Plugin_Detector::detect_seo_plugins();
             if ( ! empty( $detected_plugins ) ) {
                 ?>
-                <div class="notice notice-warning">
+                <div class="nseo-notice nseo-notice--warning">
+                    <span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
                     <p>
-                        <strong><?php esc_html_e( 'SEO Plugin Detected', 'native-sitemap-customizer' ); ?></strong><br>
+                        <strong><?php esc_html_e( 'SEO plugin detected.', 'native-sitemap-customizer' ); ?></strong>
                         <?php
                         printf(
                             /* translators: %s: List of detected plugins */
@@ -479,9 +497,11 @@ class AyudaWP_NSM_Settings_Page {
             </details>
             
             <?php
-            // Rotative promotional banner
-            $promo_banner = new NSM_Promo_Banner();
-            $promo_banner->render();
+            // Rotative promotional banner — shared across the Native SEO Suite.
+            if ( class_exists( 'NSEO_Core_Promo_Banner', false ) ) {
+                $promo_banner = new NSEO_Core_Promo_Banner( 'native-sitemap-customizer', 'ayudawp-nsm' );
+                $promo_banner->render();
+            }
             ?>
             
         </div>
