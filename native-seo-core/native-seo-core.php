@@ -16,7 +16,7 @@
  *   - NSEO_Core_Sibling_Detector    "Native SEO Suite detected" notice.
  *
  * @package NativeSeoCore
- * @version 1.0.1
+ * @version 1.0.2
  */
 
 // Prevent direct access.
@@ -29,7 +29,7 @@ if ( defined( 'NSEO_CORE_VERSION' ) ) {
 	return;
 }
 
-define( 'NSEO_CORE_VERSION', '1.0.1' );
+define( 'NSEO_CORE_VERSION', '1.0.2' );
 define( 'NSEO_CORE_DIR', __DIR__ );
 define( 'NSEO_CORE_URL', plugin_dir_url( __FILE__ ) );
 

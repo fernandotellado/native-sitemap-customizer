@@ -41,24 +41,24 @@ class NSEO_Core_Sibling_Detector {
 		return array(
 			'native-sitemap-customizer'      => array(
 				'main_file' => 'native-seo-meta-tags/native-seo-meta-tags.php',
-				'name'      => 'Native SEO Meta Tags',
+				'name'      => __( 'Native SEO Meta Tags', 'native-sitemap-customizer' ),
 				'page_slug' => 'native-sitemap-customizer',
 				'icon'      => 'dashicons-embed-generic',
-				'scope'     => 'meta, Open Graph, schema',
+				'scope'     => __( 'meta, Open Graph, schema', 'native-sitemap-customizer' ),
 			),
 			'noindexer'                 => array(
 				'main_file' => 'noindexer/noindexer.php',
-				'name'      => 'NoIndexer',
+				'name'      => __( 'Native SEO NoIndexer', 'native-sitemap-customizer' ),
 				'page_slug' => 'noindexer',
-				'icon'      => 'dashicons-editor-unlink',
-				'scope'     => 'search indexation rules',
+				'icon'      => 'dashicons-embed-generic',
+				'scope'     => __( 'search indexation rules', 'native-sitemap-customizer' ),
 			),
 			'native-sitemap-customizer' => array(
 				'main_file' => 'native-sitemap-customizer/native-sitemap-customizer.php',
-				'name'      => 'Native Sitemap Customizer',
+				'name'      => __( 'Native SEO Sitemap Customizer', 'native-sitemap-customizer' ),
 				'page_slug' => 'native-sitemap-customizer',
-				'icon'      => 'dashicons-networking',
-				'scope'     => 'native XML sitemap',
+				'icon'      => 'dashicons-embed-generic',
+				'scope'     => __( 'native XML sitemap', 'native-sitemap-customizer' ),
 			),
 		);
 	}

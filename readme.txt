@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -55,6 +55,16 @@ Native Sitemap Customizer handles the sitemap side: decide what content appears 
 * If you have an SEO plugin active (Yoast, Rank Math, etc.), you should disable their sitemap functionality to avoid conflicts
 * The plugin will warn you if search engine indexing is disabled in WordPress Reading Settings
 * Changes take effect immediately - your sitemap is dynamically generated
+
+= Complements the AyudaWP ecosystem =
+
+Designed to work alongside the rest of the Native SEO Suite and other AyudaWP plugins:
+
+* [Native SEO Meta Tags](https://wordpress.org/plugins/native-seo-meta-tags/) — automatic title, meta description, Open Graph, Twitter Card and JSON-LD schema.
+* [Native SEO NoIndexer](https://wordpress.org/plugins/noindexer/) — noindex and nofollow control per post, taxonomy, archive and feed.
+* [VigIA](https://wordpress.org/plugins/vigia/) — AI visibility, crawler analytics, Site Identity JSON-LD.
+* [AI Share & Summarize](https://wordpress.org/plugins/ai-share-summarize/) — social and AI sharing buttons.
+* [SEO Read More Buttons](https://wordpress.org/plugins/seo-read-more-buttons-ayudawp/) — customized read-more links.
 
 == Installation ==
 
@@ -125,6 +135,9 @@ All plugin settings and data are completely removed from your database. Your Wor
 
 == Changelog ==
 
+= 1.8.1 =
+* Improved: the "Native SEO Suite detected" card now shows the up-to-date plugin names for the family (Native SEO Meta Tags, Native SEO NoIndexer) and a unified `dashicons-embed-generic` icon for the three suite plugins. The card text is now fully translatable.
+
 = 1.8.0 =
 * New: renamed to **Native SEO Sitemap Customizer** as part of the Native SEO Suite (with Native SEO Meta Tags and Native SEO NoIndexer). Same plugin, same settings, same WordPress.org slug — only the display name changes.
 * New: shared **Native SEO Core** library bundled with the plugin. Adds a cross-promo banner with other AyudaWP plugins and a "Native SEO Suite detected" card on the settings page when another family plugin is active, with quick links between them.
@@ -136,8 +149,8 @@ For older changelog entries, please check the [changelog.txt](https://plugins.sv
 
 == Upgrade Notice ==
 
-= 1.8.0 =
-Renamed to **Native SEO Sitemap Customizer** as part of the Native SEO Suite. Same plugin, same settings, same WordPress.org slug. In-page detection notices restyled as discreet cards. New family detector card on the settings page when Native SEO Meta Tags or NoIndexer are active.
+= 1.8.1 =
+Native SEO Suite detector now shows the up-to-date plugin names and the unified `<>` icon, with all strings translatable. The 1.8.0 rename to **Native SEO Sitemap Customizer** is also included; same plugin, same settings, same WordPress.org slug.
 
 == Support ==
 
