@@ -165,8 +165,7 @@ class AyudaWP_NSM_Settings_Page {
             if ( '0' === get_option( 'blog_public' ) ) {
                 $reading_url = admin_url( 'options-reading.php' );
                 ?>
-                <div class="nseo-notice nseo-notice--error">
-                    <span class="dashicons dashicons-warning" aria-hidden="true"></span>
+                <div class="notice notice-error">
                     <p>
                         <strong><?php esc_html_e( 'Search Engine Visibility Disabled.', 'native-sitemap-customizer' ); ?></strong>
                         <?php
@@ -185,8 +184,7 @@ class AyudaWP_NSM_Settings_Page {
             $detected_plugins = AyudaWP_NSM_Plugin_Detector::detect_seo_plugins();
             if ( ! empty( $detected_plugins ) ) {
                 ?>
-                <div class="nseo-notice nseo-notice--warning">
-                    <span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
+                <div class="notice notice-warning">
                     <p>
                         <strong><?php esc_html_e( 'SEO plugin detected.', 'native-sitemap-customizer' ); ?></strong>
                         <?php
@@ -200,7 +198,13 @@ class AyudaWP_NSM_Settings_Page {
                 </div>
                 <?php
             }
-            
+
+            // Static sitemap file detector: physical .xml files in the site root silently
+            // bypass the native dynamic sitemap, so we flag them and offer one-click removal.
+            if ( class_exists( 'AyudaWP_NSM_Static_Sitemap_Detector' ) ) {
+                AyudaWP_NSM_Static_Sitemap_Detector::get_instance()->render_notice();
+            }
+
             settings_errors( 'ayudawp_nsm_messages' );
             ?>
             

@@ -127,7 +127,7 @@ class NSEO_Core_Promo_Banner {
 				'description' => __( 'Remove millions of completed, failed, and old actions from WooCommerce Action Scheduler. Reduce database size instantly.', 'native-sitemap-customizer' ),
 				'button'      => __( 'Install Scheduler Cleaner', 'native-sitemap-customizer' ),
 			),
-			'native-sitemap-customizer'                                      => array(
+			'native-seo-meta-tags'                                      => array(
 				'icon'        => 'dashicons-embed-generic',
 				'title'       => __( 'Automatic SEO meta tags', 'native-sitemap-customizer' ),
 				'description' => __( 'Title, meta description, Open Graph, Twitter Card and JSON-LD schema from native WordPress fields. No heavy SEO plugin needed.', 'native-sitemap-customizer' ),
@@ -204,6 +204,24 @@ class NSEO_Core_Promo_Banner {
 				'title'       => __( 'Custom Dashboard News', 'native-sitemap-customizer' ),
 				'description' => __( 'Add your own custom feeds and links to the news and events dashboard widget and replace WordPress default one.', 'native-sitemap-customizer' ),
 				'button'      => __( 'Install Periscope', 'native-sitemap-customizer' ),
+			),
+			'core-diet'                                                 => array(
+				'icon'        => 'dashicons-food',
+				'title'       => __( 'Reduce WordPress Fat', 'native-sitemap-customizer' ),
+				'description' => __( 'Put your WordPress on a diet. Disable unnecessary default features to improve performance and reduce bloat.', 'native-sitemap-customizer' ),
+				'button'      => __( 'Install DietPress', 'native-sitemap-customizer' ),
+			),
+			'eu-withdrawal-compliance'                                  => array(
+				'icon'        => 'dashicons-undo',
+				'title'       => __( 'EU withdrawal compliance', 'native-sitemap-customizer' ),
+				'description' => __( 'Add the EU online withdrawal function required by Directive 2023/2673 from June 2026. Public form, My Account button, email notice and SHA-256 receipt hash.', 'native-sitemap-customizer' ),
+				'button'      => __( 'Install EU Withdrawal', 'native-sitemap-customizer' ),
+			),
+			'terms-conditions-consent-log'                              => array(
+				'icon'        => 'dashicons-yes-alt',
+				'title'       => __( 'Tamper-evident consent log', 'native-sitemap-customizer' ),
+				'description' => __( 'GDPR art. 7.1 audit trail for any acceptance checkbox: WooCommerce checkout, CF7, WPForms, comments and shortcode. Timestamp, IP, version and SHA-256 sealed text.', 'native-sitemap-customizer' ),
+				'button'      => __( 'Install Consent Log', 'native-sitemap-customizer' ),
 			),
 		);
 	}

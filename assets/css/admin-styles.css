@@ -51,6 +51,37 @@
 }
 
 /* ==========================================================================
+   Static sitemap detector — table of conflicting files inside the warning
+   ========================================================================== */
+
+.ayudawp-nsm-static-files-table {
+    border-collapse: collapse;
+    margin: 8px 0 4px 0;
+}
+
+.ayudawp-nsm-static-files-table td {
+    padding: 6px 12px;
+    border: 1px solid #dcdcde;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.ayudawp-nsm-static-files-table td:first-child {
+    background: #fcf2f2;
+}
+
+.ayudawp-nsm-static-files-table code {
+    background: transparent;
+    color: #8a1f1f;
+    padding: 0;
+    font-size: 12px;
+}
+
+.ayudawp-nsm-static-files-table form {
+    margin: 0;
+}
+
+/* ==========================================================================
    Section styling
    ========================================================================== */
 

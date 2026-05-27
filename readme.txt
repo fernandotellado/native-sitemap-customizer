@@ -3,7 +3,7 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.8.1
+Stable tag: 1.9.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,6 +23,7 @@ Native Sitemap Customizer gives you complete control over the native WordPress X
 * **Flexible Exclusions**: Exclude posts/pages by ID or by slug patterns
 * **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, NoIndexer, Slim SEO, SureRank
 * **Smart Redirects**: Automatically redirect old sitemap URLs from SEO and sitemap plugins (Yoast, Rank Math, AIOSEO, SEOPress, Google XML Sitemaps, XML Sitemap & Google News, Dynamic XML Sitemaps Generator for Google, Sitemap by BestWebSoft, Jetpack) to the native WordPress sitemap (301)
+* **Static Sitemap Detector**: Spot leftover `sitemap.xml`, `sitemap_index.xml`, `news-sitemap.xml` and similar files in your WordPress root that silently override the native sitemap, and remove them with one click
 * **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
 * **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
 * **Clean Interface**: Two-column layout for easy navigation and configuration
@@ -135,22 +136,18 @@ All plugin settings and data are completely removed from your database. Your Wor
 
 == Changelog ==
 
-= 1.8.1 =
-* Improved: the "Native SEO Suite detected" card now shows the up-to-date plugin names for the family (Native SEO Meta Tags, Native SEO NoIndexer) and a unified `dashicons-embed-generic` icon for the three suite plugins. The card text is now fully translatable.
-
-= 1.8.0 =
-* New: renamed to **Native SEO Sitemap Customizer** as part of the Native SEO Suite (with Native SEO Meta Tags and Native SEO NoIndexer). Same plugin, same settings, same WordPress.org slug — only the display name changes.
-* New: shared **Native SEO Core** library bundled with the plugin. Adds a cross-promo banner with other AyudaWP plugins and a "Native SEO Suite detected" card on the settings page when another family plugin is active, with quick links between them.
-* Improved: unified visual identity across the Native SEO Suite — settings menu label shortened to `<> Sitemap`, settings page icon set to `dashicons-embed-generic`, plus shared CSS tokens (brand colors, accent backgrounds) bundled in the core library.
-* Improved: in-page detection notices (Search Engine Visibility disabled, SEO plugin detected) restyled as discreet contextual cards instead of full-width yellow/red banners.
-* Improved: cross-promo banner now automatically excludes other Native SEO Suite plugins from rotation when they are already active, so you only see recommendations for things you do not already have installed.
+= 1.9.0 =
+* New: static sitemap file detector — warns when a physical `sitemap.xml`, `sitemap_index.xml`, `news-sitemap.xml`, etc. exists in the WordPress root. These files are served by the web server before reaching PHP, silently bypassing the native dynamic sitemap and all configuration in this plugin. Includes a one-click "Delete file" button per detected file, with nonce + capability checks and a whitelist of accepted filenames.
+* Improved: cross-promo banner catalog refreshed with three newly published AyudaWP plugins (DietPress, EU Withdrawal Compliance, Terms & Conditions Consent Log).
+* Fix: removed the orphan `NSM_Promo_Banner` class file. It was superseded by the shared `NSEO_Core_Promo_Banner` in 1.8.0 but the old file kept shipping unused inside the plugin .zip.
+* Fix: Native SEO Meta Tags now appears again in the cross-promo banner rotation. Since 1.8.0 a duplicate array key was silently overriding its entry, so the slot was effectively unreachable.
 
 For older changelog entries, please check the [changelog.txt](https://plugins.svn.wordpress.org/native-sitemap-customizer/trunk/changelog.txt) file
 
 == Upgrade Notice ==
 
-= 1.8.1 =
-Native SEO Suite detector now shows the up-to-date plugin names and the unified `<>` icon, with all strings translatable. The 1.8.0 rename to **Native SEO Sitemap Customizer** is also included; same plugin, same settings, same WordPress.org slug.
+= 1.9.0 =
+New: static sitemap file detector. Warns if a leftover `sitemap.xml` (or similar) in your site root is silently bypassing the native sitemap, with a one-click button to remove it.
 
 == Support ==
 

@@ -3,7 +3,7 @@
  * Plugin Name: Native SEO Sitemap Customizer
  * Plugin URI: https://servicios.ayudawp.com
  * Description: Manage WordPress native XML sitemap (wp-sitemap.xml) settings with advanced control over post types, taxonomies, users, and exclusions. Part of the Native SEO Suite.
- * Version: 1.8.1
+ * Version: 1.9.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com
  * Text Domain: native-sitemap-customizer
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants
-define( 'AYUDAWP_NSM_VERSION', '1.8.1' );
+define( 'AYUDAWP_NSM_VERSION', '1.9.0' );
 define( 'AYUDAWP_NSM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_NSM_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -71,6 +71,7 @@ class AyudaWP_Native_Sitemap_Manager {
         if ( is_admin() ) {
             AyudaWP_NSM_Notices::get_instance();
             AyudaWP_NSM_Settings_Page::get_instance();
+            AyudaWP_NSM_Static_Sitemap_Detector::get_instance();
         }
         
         // Apply sitemap filters
@@ -91,6 +92,7 @@ class AyudaWP_Native_Sitemap_Manager {
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/plugin-detector.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/seo-noindex-detector.php';
         require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/sitemap-redirects.php';
+        require_once AYUDAWP_NSM_PLUGIN_DIR . 'includes/static-sitemap-detector.php';
     }
     
     /**

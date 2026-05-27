@@ -140,9 +140,10 @@ class AyudaWP_NSM_Sitemap_Filters {
             $ids = array_map( 'trim', explode( "\n", $this->settings['excluded_post_ids'] ) );
             $ids = array_filter( $ids, 'is_numeric' );
             $excluded_ids = array_map( 'absint', $ids );
-            
+
             if ( ! empty( $excluded_ids ) ) {
-                $args['post__not_in'] = isset( $args['post__not_in'] ) 
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+                $args['post__not_in'] = isset( $args['post__not_in'] )
                     ? array_merge( $args['post__not_in'], $excluded_ids )
                     : $excluded_ids;
             }
@@ -194,10 +195,10 @@ class AyudaWP_NSM_Sitemap_Filters {
                 
                 // Note: post__not_in is necessary for sitemap filtering and acceptable here
                 // because WordPress sitemap queries are limited (default 1000 URLs per sitemap)
-                // and results are cached, minimizing performance impact
-                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+                // and results are cached, minimizing performance impact.
                 if ( ! empty( $matching_ids ) ) {
-                    $args['post__not_in'] = isset( $args['post__not_in'] ) 
+                    // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+                    $args['post__not_in'] = isset( $args['post__not_in'] )
                         ? array_merge( $args['post__not_in'], $matching_ids )
                         : $matching_ids;
                 }
@@ -207,9 +208,10 @@ class AyudaWP_NSM_Sitemap_Filters {
         // Exclude posts marked as noindex by SEO plugins
         if ( ! empty( $this->settings['exclude_seo_noindex'] ) && null !== $this->noindex_detector ) {
             $noindex_ids = $this->noindex_detector->get_noindex_post_ids( $post_type );
-            
+
             if ( ! empty( $noindex_ids ) ) {
-                $args['post__not_in'] = isset( $args['post__not_in'] ) 
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+                $args['post__not_in'] = isset( $args['post__not_in'] )
                     ? array_merge( $args['post__not_in'], $noindex_ids )
                     : $noindex_ids;
             }
@@ -232,9 +234,10 @@ class AyudaWP_NSM_Sitemap_Filters {
             $ids = array_map( 'trim', explode( "\n", $this->settings['excluded_term_ids'] ) );
             $ids = array_filter( $ids, 'is_numeric' );
             $excluded_ids = array_map( 'absint', $ids );
-            
+
             if ( ! empty( $excluded_ids ) ) {
-                $args['exclude'] = isset( $args['exclude'] ) 
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
+                $args['exclude'] = isset( $args['exclude'] )
                     ? array_merge( (array) $args['exclude'], $excluded_ids )
                     : $excluded_ids;
             }
@@ -283,19 +286,21 @@ class AyudaWP_NSM_Sitemap_Filters {
                 }
                 
                 if ( ! empty( $matching_ids ) ) {
-                    $args['exclude'] = isset( $args['exclude'] ) 
+                    // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
+                    $args['exclude'] = isset( $args['exclude'] )
                         ? array_merge( (array) $args['exclude'], $matching_ids )
                         : $matching_ids;
                 }
             }
         }
-        
+
         // Exclude terms marked as noindex by SEO plugins
         if ( ! empty( $this->settings['exclude_seo_noindex'] ) && null !== $this->noindex_detector ) {
             $noindex_ids = $this->noindex_detector->get_noindex_term_ids( $taxonomy );
-            
+
             if ( ! empty( $noindex_ids ) ) {
-                $args['exclude'] = isset( $args['exclude'] ) 
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
+                $args['exclude'] = isset( $args['exclude'] )
                     ? array_merge( (array) $args['exclude'], $noindex_ids )
                     : $noindex_ids;
             }
@@ -331,15 +336,16 @@ class AyudaWP_NSM_Sitemap_Filters {
             
             if ( ! empty( $ids ) ) {
                 $excluded_ids = array_map( 'absint', $ids );
-                $args['exclude'] = isset( $args['exclude'] ) 
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
+                $args['exclude'] = isset( $args['exclude'] )
                     ? array_merge( (array) $args['exclude'], $excluded_ids )
                     : $excluded_ids;
             }
         }
-        
+
         return $args;
     }
-    
+
     /**
      * Filter maximum URLs per sitemap
      */
