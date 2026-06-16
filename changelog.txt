@@ -3,6 +3,9 @@ Native SEO Sitemap Customizer — Full changelog
 For each release, see the entries below. The latest version is always at the top.
 The current release notes also live in readme.txt under "== Changelog ==".
 
+= 1.9.1 =
+* Fix: cross-promo banner styling at the bottom of the settings page. The CSS rules were chained to a wrapper class and heading level that the markup never used (since 1.8.0), so the "Install" buttons stretched to full column width with WordPress's default 40px-tall sizing instead of the compact inline layout the rest of the AyudaWP plugins use.
+
 = 1.9.0 =
 * New: static sitemap file detector — warns when a physical `sitemap.xml`, `sitemap_index.xml`, `news-sitemap.xml`, etc. exists in the WordPress root. These files are served by the web server before reaching PHP, silently bypassing the native dynamic sitemap and all configuration in this plugin. Includes a one-click "Delete file" button per detected file, with nonce + capability checks and a whitelist of accepted filenames.
 * Improved: cross-promo banner catalog refreshed with three newly published AyudaWP plugins (DietPress, EU Withdrawal Compliance, Terms & Conditions Consent Log).

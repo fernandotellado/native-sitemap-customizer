@@ -3,69 +3,39 @@ Contributors: fernandot, ayudawp
 Tags: sitemap, xml sitemap, seo, wp-sitemap, google
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Native Sitemap Customizer gives you complete control over the native WordPress XML sitemap (wp-sitemap.xml) without requiring a full SEO plugin.
+Now part of Visibility — native XML sitemap control is bundled there.
 
 == Description ==
 
-Native Sitemap Customizer gives you complete control over the native WordPress XML sitemap (wp-sitemap.xml) introduced in WordPress 5.5, without requiring a full SEO plugin.
+**This plugin is now part of [Visibility](https://wordpress.org/plugins/native-aeo-pack/).**
 
-= Features =
+Everything this plugin does is bundled into Visibility, a single lightweight
+plugin that unifies the three AyudaWP "Native SEO" plugins (Meta Tags, NoIndexer
+and Sitemap Customizer) into one, built entirely on WordPress native features.
 
-* **Lastmod Dates**: Adds last modification dates to every URL in the sitemap and to every entry in the sitemap index (Google's most used optional field)
-* **Exclude Post Types**: Remove any custom post type from the sitemap
-* **Exclude Taxonomies**: Control which taxonomies appear in the sitemap
-* **User Control**: Exclude specific user roles, individual users, or disable the entire users sitemap for single-author sites
-* **Flexible Exclusions**: Exclude posts/pages by ID or by slug patterns
-* **SEO Plugin Integration**: Auto-exclude noindex content from Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, NoIndexer, Slim SEO, SureRank
-* **Smart Redirects**: Automatically redirect old sitemap URLs from SEO and sitemap plugins (Yoast, Rank Math, AIOSEO, SEOPress, Google XML Sitemaps, XML Sitemap & Google News, Dynamic XML Sitemaps Generator for Google, Sitemap by BestWebSoft, Jetpack) to the native WordPress sitemap (301)
-* **Static Sitemap Detector**: Spot leftover `sitemap.xml`, `sitemap_index.xml`, `news-sitemap.xml` and similar files in your WordPress root that silently override the native sitemap, and remove them with one click
-* **Performance**: Customize the maximum number of URLs per sitemap (1-50,000)
-* **Conflict Detection**: Warns you if SEO plugins are active or indexing is disabled
-* **Clean Interface**: Two-column layout for easy navigation and configuration
-* **Clean Uninstall**: All plugin data is removed from the database when the plugin is deleted
+This plugin still works and stays available, but new features and fixes now go
+into Visibility. If you're setting up a new site, install Visibility
+instead of this one.
 
-= Perfect For =
+= Moving to Visibility =
 
-* Sites that don't need a full SEO plugin
-* Developers who want full control over every sitemap detail
-* Anyone looking to optimize their WordPress native sitemap
-* Sites using headless WordPress or custom SEO solutions
+1. Install and activate **Visibility**.
+2. Open its settings, enable the modules you need (Meta Tags, NoIndex, Sitemap)
+   and set your site-wide options.
+3. Deactivate this plugin. Visibility reminds you while both are active,
+   because running both at once prints duplicate tags.
+4. Check your page source: you should see a single set of tags, from Visibility.
 
-= Requirements =
-
-* WordPress 5.5 or higher (when native sitemaps were introduced)
-* PHP 7.4 or higher
-
-= How It Works =
-
-Native Sitemap Customizer works by applying filters to WordPress's built-in sitemap functionality. It doesn't generate its own sitemap - it simply controls what appears in the native wp-sitemap.xml that WordPress creates.
-
-= Do you really need a full SEO plugin? =
-
-Most WordPress sites don't need a 100-feature SEO plugin just to manage a sitemap or set noindex rules. WordPress already generates a native sitemap and a robots.txt file — the two core pieces search engines need to crawl your site properly.
-
-Native Sitemap Customizer handles the sitemap side: decide what content appears in your XML sitemap. For noindex control, [NoIndexer](https://wordpress.org/plugins/noindexer/) lets you mark entire post types or individual posts as noindex without any bloat. Together with the robots.txt that WordPress generates automatically, you have everything essential for technical SEO — no bloat, no unused features, no performance overhead.
-
-= Important Notes =
-
-* If you have an SEO plugin active (Yoast, Rank Math, etc.), you should disable their sitemap functionality to avoid conflicts
-* The plugin will warn you if search engine indexing is disabled in WordPress Reading Settings
-* Changes take effect immediately - your sitemap is dynamically generated
-
-= Complements the AyudaWP ecosystem =
-
-Designed to work alongside the rest of the Native SEO Suite and other AyudaWP plugins:
-
-* [Native SEO Meta Tags](https://wordpress.org/plugins/native-seo-meta-tags/) — automatic title, meta description, Open Graph, Twitter Card and JSON-LD schema.
-* [Native SEO NoIndexer](https://wordpress.org/plugins/noindexer/) — noindex and nofollow control per post, taxonomy, archive and feed.
-* [VigIA](https://wordpress.org/plugins/vigia/) — AI visibility, crawler analytics, Site Identity JSON-LD.
-* [AI Share & Summarize](https://wordpress.org/plugins/ai-share-summarize/) — social and AI sharing buttons.
-* [SEO Read More Buttons](https://wordpress.org/plugins/seo-read-more-buttons-ayudawp/) — customized read-more links.
+Your settings are not imported automatically in this first version. Site-wide
+options take a minute to re-enter. For per-post values (individual noindex/nofollow,
+custom titles and descriptions, Open Graph images), deactivate this plugin rather
+than deleting it, so the data stays in place for the automatic importer planned
+for a future Visibility release.
 
 == Installation ==
 
@@ -76,53 +46,32 @@ Designed to work alongside the rest of the Native SEO Suite and other AyudaWP pl
 
 == Frequently Asked Questions ==
 
-= Does this plugin create its own sitemap? =
+= Should I install Visibility before or after removing this plugin? =
 
-No. This plugin manages the native WordPress sitemap (wp-sitemap.xml) that WordPress generates automatically since version 5.5.
+Install and activate Visibility first, configure it, and only then deactivate
+this plugin. That way your site is never left without meta tags or sitemap output.
+A short overlap with both active is fine; just don't leave both on long-term.
 
-= What are lastmod dates and why do they matter? =
+= Will my settings move over automatically? =
 
-Lastmod dates tell search engines when a URL was last modified. Google has explicitly stated this is the only optional sitemap field they actively use to prioritize crawling. WordPress core supports this field but doesn't populate it by default - our plugin fills that gap.
+Not in this first version. Site-wide settings are quick to re-enter on Native AEO
+Pack's settings page. Per-post and per-term values are stored under this plugin's
+own meta keys, which Visibility does not read yet. An importer that moves them
+across automatically is planned for a later release.
 
-= Will this conflict with my SEO plugin? =
+= Can I run both plugins at the same time? =
 
-Old sitemap URLs from SEO plugins (like sitemap.xml, sitemap_index.xml, post-sitemap.xml, etc.) are automatically redirected to the native WordPress sitemap using 301 permanent redirects. This ensures search engines update their indexes and you don't lose any SEO value during the migration. However, we strongly recommend disabling the sitemap functionality in your SEO plugin to avoid unnecessary code execution, database queries, and potential redirect loops if the SEO plugin tries to redirect the native sitemap to its own.
+Only briefly, while you set up Visibility. With both active you emit duplicate
+<head> tags (or duplicate sitemaps), which hurts SEO, so deactivate this plugin
+once Visibility is configured. Visibility detects this plugin and reminds
+you on its settings screen.
 
-= What about content marked as noindex in my SEO plugin? =
+= I have a lot of per-post noindex settings. What's the safest path? =
 
-The plugin can automatically detect and exclude posts and taxonomy terms marked as noindex by popular SEO plugins (Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO, SureRank) and by [NoIndexer](https://wordpress.org/plugins/noindexer/). This feature is enabled by default in Advanced Settings and ensures your sitemap only includes content you actually want indexed by search engines.
-
-= Where is my sitemap located? =
-
-Your sitemap is available at: `https://yourdomain.com/wp-sitemap.xml`
-
-= Can I change the sitemap URL? =
-
-No, WordPress uses a fixed URL structure for its native sitemap. This is intentional to maintain compatibility and standards.
-
-= How do I submit my sitemap to search engines? =
-
-Submit your sitemap manually to Google Search Console (https://search.google.com/search-console) and Bing Webmaster Tools (https://www.bing.com/webmasters). Automatic ping services are no longer supported by major search engines as of 2023.
-
-= Why are my changes not appearing? =
-
-WordPress may cache the sitemap. Try clearing your cache plugin (if any) and test in an incognito browser window. Changes take effect immediately in the WordPress core.
-
-= Can I exclude specific posts? =
-
-Yes! You can exclude posts by ID (enter one ID per line) or by slug patterns (any post containing that text in its slug will be excluded).
-
-= Can I exclude specific taxonomy terms? =
-
-Yes! You can exclude taxonomy terms by ID (enter one ID per line) or by slug patterns (any taxonomy term containing that text in its slug will be excluded).
-
-= What's the recommended maximum URLs setting? =
-
-The default of 1,000 URLs per sitemap is recommended for most sites. Lower values can improve performance on large sites. The maximum allowed by the sitemap protocol is 50,000.
-
-= What happens when I delete the plugin? =
-
-All plugin settings and data are completely removed from your database. Your WordPress native sitemap will continue to work with default settings.
+Deactivate this plugin instead of deleting it: deactivating leaves your data in the
+database untouched, ready for the automatic importer in an upcoming release. If you'd
+rather not wait, Visibility's Quick Edit and Bulk Actions let you re-apply
+noindex/nofollow across many posts in seconds.
 
 == Screenshots ==
 
@@ -136,6 +85,9 @@ All plugin settings and data are completely removed from your database. Your Wor
 
 == Changelog ==
 
+= 1.9.1 =
+* Fix: cross-promo banner styling at the bottom of the settings page. The CSS rules were chained to a wrapper class and heading level that the markup never used (since 1.8.0), so the "Install" buttons stretched to full column width with WordPress's default 40px-tall sizing instead of the compact inline layout the rest of the AyudaWP plugins use.
+
 = 1.9.0 =
 * New: static sitemap file detector — warns when a physical `sitemap.xml`, `sitemap_index.xml`, `news-sitemap.xml`, etc. exists in the WordPress root. These files are served by the web server before reaching PHP, silently bypassing the native dynamic sitemap and all configuration in this plugin. Includes a one-click "Delete file" button per detected file, with nonce + capability checks and a whitelist of accepted filenames.
 * Improved: cross-promo banner catalog refreshed with three newly published AyudaWP plugins (DietPress, EU Withdrawal Compliance, Terms & Conditions Consent Log).
@@ -146,10 +98,14 @@ For older changelog entries, please check the [changelog.txt](https://plugins.sv
 
 == Upgrade Notice ==
 
-= 1.9.0 =
-New: static sitemap file detector. Warns if a leftover `sitemap.xml` (or similar) in your site root is silently bypassing the native sitemap, with a one-click button to remove it.
+= 1.9.1 =
+Fix for the cross-promo banner at the bottom of the settings page: buttons no longer stretch full-width and the section heading is styled correctly. No functional change to the sitemap itself.
 
 == Support ==
+
+Need private support or custom development?
+
+Do you need one-on-one help, priority troubleshooting, or a custom feature, integration, or tweak built specifically for your site? I offer private support and custom development. Just [contact me](mailto:native-sitemap-customizer@ayudawp.com) and tell me what you need.
 
 Need help or have suggestions?
 
